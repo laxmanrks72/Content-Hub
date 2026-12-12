@@ -50,13 +50,12 @@ const SUGGESTED = {
   farm: [[d('Say “organic” only if certified', 'प्रमाणित भए मात्र “अर्गानिक”'), true]],
 }
 
-export default function Hub({ lang, phase, scope, single, onToast }) {
+export default function Hub({ lang, phase, scope, single, businesses = BUSINESSES, onManage, onToast }) {
   const tx = (en, ne) => (lang === 'en' ? en : ne)
   const t = (o) => o[lang]
-  const [extra, setExtra] = useState([]) // businesses added in this session
   // One-business owners only ever see their own business: no list, no "Add a new business" (that is for agencies)
   const [view, setView] = useState(single ? { name: 'biz', id: 'tara' } : scope === 'all' ? { name: 'list' } : { name: 'biz', id: scope })
-  const list = BUSINESSES.concat(extra)
+  const list = businesses
 
   if (phase === 'loading') {
     return <div className="flex flex-col gap-3" aria-busy="true">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[84px] rounded-2xl" />)}</div>
@@ -71,13 +70,9 @@ export default function Hub({ lang, phase, scope, single, onToast }) {
     )
   }
 
-  if (view.name === 'add') {
-    return <AddBusiness lang={lang} tx={tx} t={t} offline={phase === 'offline'} onCancel={() => setView({ name: 'list' })}
-      onDone={(b) => { setExtra((x) => [...x, b]); setView({ name: 'list' }); onToast({ text: tx(`${b.name.en} added. Planner starts tonight.`, `${b.name.ne} थपियो। प्लानर आज राति सुरु हुन्छ।`) }) }} />
-  }
   if (view.name === 'biz') {
-    const b = bizById[view.id] || extra.find((x) => x.id === view.id)
-    return <BizSettings key={b.id} lang={lang} tx={tx} t={t} biz={b} offline={phase === 'offline'} onBack={single ? null : () => setView({ name: 'list' })} onToast={onToast} />
+    const b = bizById[view.id]
+    return <BizSettings key={b.id} lang={lang} tx={tx} t={t} biz={b} single={single} offline={phase === 'offline'} onBack={single ? null : () => setView({ name: 'list' })} onToast={onToast} />
   }
 
   return (
@@ -112,19 +107,20 @@ export default function Hub({ lang, phase, scope, single, onToast }) {
             )
           })}
         </ul>
-        <button type="button" onClick={() => setView({ name: 'add' })}
-          className="h-14 rounded-2xl border-2 border-dashed border-line text-primary font-semibold text-sm2 flex items-center justify-center gap-2 hover:border-primary/50 hover:bg-primary-soft/40">
-          <Icon as={Plus} size={18} />{tx('Add a new business', 'नयाँ व्यवसाय थप्नुहोस्')}
+        <button type="button" onClick={onManage}
+          className="h-12 rounded-2xl border border-line bg-surface text-primary font-semibold text-sm2 flex items-center justify-center gap-2 hover:bg-primary-soft/40">
+          <Icon as={Plus} size={18} />{tx('Add or remove businesses', 'व्यवसाय थप्नुहोस् वा हटाउनुहोस्')}
         </button>
+        <p className="-mt-1 text-[11px] text-ink-2 text-center">{tx('Opens the business switcher at the top', 'माथिको व्यवसाय छान्ने सूची खुल्छ')}</p>
       </section>
-      <PlanCard tx={tx} lang={lang} />
+      <PlanCard tx={tx} lang={lang} agency />
     </div>
   )
 }
 
 /* ============================ per-business settings ============================ */
 
-function BizSettings({ lang, tx, t, biz, offline, onBack, onToast }) {
+function BizSettings({ lang, tx, t, biz, single, offline, onBack, onToast }) {
   const [accounts, setAccounts] = useState(ACCOUNTS[biz.id] || [['FB', null, 'none'], ['IG', null, 'none']])
   const [mode, setMode] = useState(biz.id === 'ipo' ? 'auto' : 'share')
   const [rules, setRules] = useState(RULES[biz.id] || SUGGESTED.base)
@@ -274,7 +270,7 @@ function BizSettings({ lang, tx, t, biz, offline, onBack, onToast }) {
         </ul>
       </Section>
 
-      <PlanCard tx={tx} lang={lang} />
+      <PlanCard tx={tx} lang={lang} agency={!single} single={single} onToast={onToast} />
 
       {/* Language */}
       <Section icon={Languages} title={tx('Post language', 'पोस्टको भाषा')}>
@@ -296,7 +292,9 @@ function BizSettings({ lang, tx, t, biz, offline, onBack, onToast }) {
 
 /* ============================ add a new business ============================ */
 
-function AddBusiness({ lang, tx, t, offline, onCancel, onDone }) {
+export function AddBusiness({ lang, offline, onCancel, onDone }) {
+  const tx = (en, ne) => (lang === 'en' ? en : ne)
+  const t = (o) => o[lang]
   const [step, setStep] = useState(0)
   const [name, setName] = useState('')
   const [type, setType] = useState(null)
@@ -402,11 +400,12 @@ function AddBusiness({ lang, tx, t, offline, onCancel, onDone }) {
 
 /* ============================ pieces ============================ */
 
-function PlanCard({ tx, lang }) {
+function PlanCard({ tx, lang, agency, single, onToast }) {
   const num = (n) => (lang === 'en' ? n : neNum(n))
+  const [more, setMore] = useState(false)
   const rows = [[tx('Posts', 'पोस्ट'), 12, 60], [tx('Video minutes', 'भिडियो मिनेट'), 18, 60], [tx('AI credits', 'AI क्रेडिट'), 140, 300]]
   return (
-    <Section icon={Gauge} title={tx('Plan & usage', 'प्लान र प्रयोग')} action={<Chip tone="brand">Business</Chip>}>
+    <Section icon={Gauge} title={tx('Plan & usage', 'प्लान र प्रयोग')} action={<Chip tone="brand">{agency ? tx('Agency', 'एजेन्सी') : tx('One business', 'एक व्यवसाय')}</Chip>}>
       <ul className="flex flex-col gap-2.5">
         {rows.map(([l, u, m]) => (
           <li key={l}>
@@ -416,6 +415,22 @@ function PlanCard({ tx, lang }) {
         ))}
       </ul>
       <p className="mt-2 text-[11px] text-ink-2">{tx('Resets on [Date] · Sample numbers', '[Date] मा रिसेट · नमुना अंक')}</p>
+      {single && (
+        <div className="mt-3 pt-3 border-t border-line">
+          <button type="button" onClick={() => setMore(!more)} aria-expanded={more} className="w-full flex items-center gap-2 text-left min-h-10">
+            <Icon as={Store} size={17} className="text-ink-2" />
+            <span className="flex-1 text-sm2 font-semibold">{tx('Have more than one business?', 'एकभन्दा बढी व्यवसाय छ?')}</span>
+            <Icon as={ChevronRight} size={18} className={cx('text-ink-2 transition-transform', more && 'rotate-90')} />
+          </button>
+          {more && (
+            <div className="mt-1 rounded-xl bg-neutral-soft p-3 text-xs2 flex flex-col gap-2">
+              <p>{tx('Your plan covers one business, so there is no switcher. The Agency plan lets you add up to 5 businesses and switch between them at the top.', 'तपाईंको प्लानमा एउटा व्यवसाय मात्र छ, त्यसैले छान्ने सूची छैन। एजेन्सी प्लानमा ५ वटासम्म व्यवसाय थपेर माथिबाट छान्न सकिन्छ।')}</p>
+              <p className="text-ink-2">{tx('Price changes from Rs. [X] to Rs. [Y] a month. Your posts and settings stay.', 'मूल्य महिनाको रु. [X] बाट रु. [Y] हुन्छ। तपाईंका पोस्ट र सेटिङ रहन्छन्।')}</p>
+              <Button size="compact" onClick={() => onToast?.({ text: tx('Plans & payment is the next screen (§6.12)', 'प्लान र भुक्तानी अर्को स्क्रिन (§६.१२)') })}>{tx('See plans', 'प्लान हेर्नुहोस्')}</Button>
+            </div>
+          )}
+        </div>
+      )}
     </Section>
   )
 }

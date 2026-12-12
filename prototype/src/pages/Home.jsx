@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   Search, Bell, ChevronDown, Check, CircleCheck, Clock, WifiOff, RefreshCw, TriangleAlert, Plus,
   House, CirclePlus, CalendarDays, ChartColumn, LayoutGrid, LineChart, Bot, MessageCircle, Send,
-  ShieldCheck, Sparkles, PenLine, ChevronRight, CircleAlert, Undo2,
+  ShieldCheck, Sparkles, PenLine, ChevronRight, CircleAlert, Undo2, MinusCircle, Settings2,
 } from 'lucide-react'
 import {
   Avatar, BizTag, BottomNav, Button, Card, Chip, EmptyState, Icon, IconButton, PlatformBadge, PostThumb,
@@ -16,7 +16,7 @@ import Calendar from './Calendar.jsx'
 import { Market, Ideas } from './Market.jsx'
 import Replies from './Replies.jsx'
 import Insights from './Insights.jsx'
-import Hub from './Hub.jsx'
+import Hub, { AddBusiness } from './Hub.jsx'
 import { AGENT_ACTIVITY, APPROVE_ITEMS, BUSINESSES, DONE_ITEMS, REPLIES, T, bizById } from '../data.js'
 
 const NAVY = '#0E1726'
@@ -32,6 +32,10 @@ export default function Home({ lang, scenario, onScenario, variant = 'multi' }) 
   const [replies, setReplies] = useState(scenario === 'empty' ? [] : REPLIES)
   const [done, setDone] = useState(DONE_ITEMS)
   const [switcher, setSwitcher] = useState(false)
+  const [bizList, setBizList] = useState(BUSINESSES) // agency plan: add / remove in the switcher
+  const [manage, setManage] = useState(false)
+  const [removing, setRemoving] = useState(null)
+  const [adding, setAdding] = useState(false)
   const [preview, setPreview] = useState(null)
   const [studio, setStudio] = useState(null) // business id for Video Studio (§6.5)
   const [editing, setEditing] = useState(null) // { item, note } — full Review / Editor (§6.4)
@@ -139,7 +143,7 @@ export default function Home({ lang, scenario, onScenario, variant = 'multi' }) 
             className="group flex items-center gap-2.5 min-w-0 flex-1 h-12 pl-1 pr-2 rounded-xl hover:bg-neutral-soft active:scale-[0.98] transition-transform text-left">
             <span key={selected} className="motion-safe:animate-pop">{biz ? <Avatar biz={biz} size={38} /> : <Avatar all size={38} />}</span>
             <span className="min-w-0">
-              <span className="block text-xs2 text-ink-2 leading-tight">{biz ? t(biz.type) : `${BUSINESSES.length} ${lang === 'en' ? 'businesses' : 'व्यवसाय'}`}</span>
+              <span className="block text-xs2 text-ink-2 leading-tight">{biz ? t(biz.type) : `${bizList.length} ${lang === 'en' ? 'businesses' : 'व्यवसाय'}`}</span>
               <span className="flex items-center gap-1 font-display font-extrabold text-[16px] leading-tight text-ink">
                 <span key={selected} className="truncate motion-safe:animate-content-in">{scopeName}</span>
                 <Icon as={ChevronDown} size={16} className={`shrink-0 text-ink-2 transition-transform duration-300 ${switcher ? 'rotate-180' : ''}`} />
@@ -167,7 +171,7 @@ export default function Home({ lang, scenario, onScenario, variant = 'multi' }) 
             onOpen={(p) => setEditing({ item: { ...p, due: p.time }, note: false })} onCreate={() => setNav('create')} onToast={showToast}
             onIdeas={() => setNav('ideas')} onMarket={() => setNav('market')} />
         ) : nav === 'hub' ? (
-          <Hub lang={lang} phase={phase} scope={selected} single={single} onToast={showToast} />
+          <Hub lang={lang} phase={phase} scope={selected} single={single} businesses={bizList} onManage={() => { setManage(true); setSwitcher(true) }} onToast={showToast} />
         ) : nav === 'insights' ? (
           <Insights lang={lang} phase={phase} scope={selected} />
         ) : nav === 'market' && selected === 'ipo' ? (
@@ -257,23 +261,91 @@ export default function Home({ lang, scenario, onScenario, variant = 'multi' }) 
         onChange={(id) => { if (['home', 'create', 'calendar', 'market', 'insights', 'hub'].includes(id)) { setNav(id); return } showToast({ text: lang === 'en' ? `${navItems.find((n) => n.id === id).label} screen is the next step of this prototype` : `${navItems.find((n) => n.id === id).label} स्क्रिन अर्को चरणमा बन्छ` }) }} />
 
       {/* ---------- Workspace switcher sheet ---------- */}
-      <Sheet open={switcher} onClose={() => setSwitcher(false)} title={t(T.switchBusiness)}>
-        <SwitcherList selected={selected}>
-          <SwitchRow id="all" index={0} selected={selected === 'all'} onClick={() => choose('all')}
-            avatar={<Avatar all size={44} />} title={t(T.allBusinesses)} sub={`${BUSINESSES.length} ${lang === 'en' ? 'businesses' : 'व्यवसाय'}`} count={items.length} />
-          {BUSINESSES.map((b, i) => (
+      <Sheet open={switcher} onClose={() => { setSwitcher(false); setManage(false) }} title={manage ? (lang === 'en' ? 'Manage businesses' : 'व्यवसाय मिलाउनुहोस्') : t(T.switchBusiness)}>
+        <div className="flex items-center justify-between -mt-1 mb-2 text-xs2">
+          <span className="text-ink-2">{lang === 'en' ? `Agency plan · ${bizList.length} of ${PLAN_LIMIT} businesses` : `एजेन्सी प्लान · ${PLAN_LIMIT} मध्ये ${bizList.length} व्यवसाय`}</span>
+          <button type="button" onClick={() => setManage((m) => !m)} className="h-9 px-2 -mr-2 rounded-lg font-semibold text-primary hover:bg-primary-soft flex items-center gap-1">
+            {manage ? <><Icon as={Check} size={15} />{lang === 'en' ? 'Done' : 'भयो'}</> : <><Icon as={Settings2} size={15} />{lang === 'en' ? 'Manage' : 'मिलाउनुहोस्'}</>}
+          </button>
+        </div>
+        <SwitcherList key={`${manage}-${bizList.length}`} selected={manage ? null : selected}>
+          {!manage && <SwitchRow id="all" index={0} selected={selected === 'all'} onClick={() => choose('all')}
+            avatar={<Avatar all size={44} />} title={t(T.allBusinesses)} sub={`${bizList.length} ${lang === 'en' ? 'businesses' : 'व्यवसाय'}`} count={items.length} />}
+          {bizList.map((b, i) => (manage ? (
+            <SheetRow key={b.id} index={i}>
+              <div className="flex items-center gap-3 px-2 py-2">
+                <Avatar biz={b} size={44} />
+                <span className="flex-1 min-w-0">
+                  <span className="block font-semibold text-body truncate">{t(b.name)}</span>
+                  <span className="block text-xs2 text-ink-2">{t(b.type)}</span>
+                </span>
+                <button type="button" onClick={() => setRemoving(b)} disabled={bizList.length === 1}
+                  aria-label={`${lang === 'en' ? 'Remove' : 'हटाउनुहोस्'} ${t(b.name)}`}
+                  className="h-11 px-2.5 rounded-xl text-danger text-sm2 font-semibold flex items-center gap-1 hover:bg-danger-soft disabled:opacity-30">
+                  <Icon as={MinusCircle} size={18} />{lang === 'en' ? 'Remove' : 'हटाउनुहोस्'}
+                </button>
+              </div>
+            </SheetRow>
+          ) : (
             <SwitchRow key={b.id} id={b.id} index={i + 1} selected={selected === b.id} onClick={() => choose(b.id)}
               avatar={<Avatar biz={b} size={44} />} title={t(b.name)} sub={t(b.type)} count={items.filter((x) => x.biz === b.id).length} />
-          ))}
-          <SheetRow index={BUSINESSES.length + 1} className="mt-2 pt-2 border-t border-line">
-            <button type="button" onClick={() => { setSwitcher(false); showToast({ text: lang === 'en' ? 'Opens “Add a new business” (3 steps)' : '“नयाँ व्यवसाय थप्ने” (३ चरण) खुल्छ' }) }}
-              className="w-full h-14 flex items-center gap-3 px-2 rounded-xl text-primary font-semibold hover:bg-primary-soft">
-              <span className="h-11 w-11 rounded-xl border-2 border-dashed border-primary/40 grid place-items-center"><Icon as={Plus} /></span>
-              {t(T.addBusiness)}
-            </button>
+          )))}
+          <SheetRow index={bizList.length + 1} className="mt-2 pt-2 border-t border-line">
+            {bizList.length < PLAN_LIMIT ? (
+              <button type="button" onClick={() => { setSwitcher(false); setManage(false); setAdding(true) }}
+                className="w-full h-14 flex items-center gap-3 px-2 rounded-xl text-primary font-semibold hover:bg-primary-soft">
+                <span className="h-11 w-11 rounded-xl border-2 border-dashed border-primary/40 grid place-items-center"><Icon as={Plus} /></span>
+                <span className="text-left">{t(T.addBusiness)}<span className="block text-[11px] font-normal text-ink-2">{lang === 'en' ? `${PLAN_LIMIT - bizList.length} left in your plan` : `प्लानमा ${PLAN_LIMIT - bizList.length} बाँकी`}</span></span>
+              </button>
+            ) : (
+              <div className="flex items-center gap-3 px-2 py-2">
+                <span className="h-11 w-11 rounded-xl bg-warn-soft text-warn grid place-items-center"><Icon as={CircleAlert} /></span>
+                <span className="flex-1 text-sm2">{lang === 'en' ? `Plan full (${PLAN_LIMIT} businesses)` : `प्लान भरियो (${PLAN_LIMIT} व्यवसाय)`}<span className="block text-[11px] text-ink-2">{lang === 'en' ? 'Upgrade to add more' : 'थप्न प्लान बढाउनुहोस्'}</span></span>
+                <Button size="compact" onClick={() => showToast({ text: lang === 'en' ? 'Plans & payment is the next screen (§6.12)' : 'प्लान र भुक्तानी अर्को स्क्रिन (§६.१२)' })}>{lang === 'en' ? 'Upgrade' : 'बढाउनुहोस्'}</Button>
+              </div>
+            )}
           </SheetRow>
         </SwitcherList>
       </Sheet>
+
+      {/* ---------- Remove a business (confirm) ---------- */}
+      <Sheet open={!!removing} onClose={() => setRemoving(null)} title={removing ? `${lang === 'en' ? 'Remove' : 'हटाउने:'} ${t(removing.name)}?` : ''}>
+        {removing && (
+          <div className="flex flex-col gap-3">
+            <ul className="text-sm2 flex flex-col gap-1.5 list-disc pl-5 marker:text-ink-2">
+              <li>{lang === 'en' ? 'Agents stop and scheduled posts are cancelled.' : 'एजेन्ट रोकिन्छ र तालिकाका पोस्ट रद्द हुन्छन्।'}</li>
+              <li>{lang === 'en' ? 'Posts, rules and brand kit are kept for 30 days. Add it back to restore.' : 'पोस्ट, नियम र ब्रान्ड किट ३० दिन राखिन्छ। फेरि थपे फर्किन्छ।'}</li>
+              <li>{lang === 'en' ? 'Social accounts are not deleted, only disconnected.' : 'सामाजिक खाता मेटिँदैन, जोडाइ मात्र छुट्छ।'}</li>
+              <li>{lang === 'en' ? `Your plan frees 1 slot (${bizList.length - 1} of ${PLAN_LIMIT}).` : `प्लानमा १ ठाउँ खाली हुन्छ (${PLAN_LIMIT} मध्ये ${bizList.length - 1})।`}</li>
+            </ul>
+            <div className="grid grid-cols-2 gap-2">
+              <Button variant="secondary" onClick={() => setRemoving(null)}>{lang === 'en' ? 'Keep' : 'राख्नुहोस्'}</Button>
+              <Button variant="danger" icon={MinusCircle} onClick={() => {
+                const b = removing
+                const idx = bizList.findIndex((x) => x.id === b.id)
+                setBizList((l) => l.filter((x) => x.id !== b.id))
+                if (selected === b.id) setSelected('all')
+                setRemoving(null)
+                showToast({ text: lang === 'en' ? `${b.name.en} removed` : `${b.name.ne} हटाइयो`, undo: () => { setBizList((l) => [...l.slice(0, idx), b, ...l.slice(idx)]); setToast(null) } })
+              }}>{lang === 'en' ? 'Remove' : 'हटाउनुहोस्'}</Button>
+            </div>
+          </div>
+        )}
+      </Sheet>
+
+      {/* ---------- Add a new business (full screen, from the switcher) ---------- */}
+      {adding && (
+        <div className="absolute inset-0 z-[45] bg-bg overflow-y-auto no-scrollbar px-4 pt-4 pb-6 motion-safe:animate-content-in">
+          <AddBusiness lang={lang} offline={offline} onCancel={() => setAdding(false)}
+            onDone={(b) => {
+              bizById[b.id] = b
+              setBizList((l) => [...l, b])
+              setAdding(false)
+              setSelected(b.id); setNav('hub')
+              showToast({ text: lang === 'en' ? `${b.name.en} added. Planner starts tonight.` : `${b.name.ne} थपियो। प्लानर आज राति सुरु हुन्छ।` })
+            }} />
+        </div>
+      )}
 
       {/* ---------- Quick review sheet (Open) ---------- */}
       <Sheet open={!!preview} onClose={() => setPreview(null)} title={preview ? t(bizById[preview.biz].name) : ''}>
@@ -464,6 +536,8 @@ function SwitcherList({ selected, children }) {
     </ul>
   )
 }
+
+const PLAN_LIMIT = 5 // Agency plan (sample)
 
 function SwitchRow({ id, index, selected, onClick, avatar, title, sub, count }) {
   return (

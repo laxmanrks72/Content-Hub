@@ -148,6 +148,11 @@ File: `src/pages/Insights.jsx` (sample numbers only).
   brand kit, content rules (toggles), agents (on/off, last/next run, **Run now**, today's log), team & roles,
   plan & usage, post language, notifications.
 - **Add a new business**: 3 steps with a progress bar: basics (logo, name, type) → content rules (suggested by type) → social accounts.
-- One-business owner (left phone): Hub shows only that business's settings, with no list and no "Add a new business". Adding businesses is for agencies (right phone).
+- **One business vs Agency** (how setup differs):
+  - Left phone, one-business plan: no switcher, Hub opens that business's settings only. A second business means a plan change:
+    Hub → Plan & usage → "Have more than one business?" → See plans.
+  - Right phone, Agency plan (up to 5, sample): add and remove businesses in the **switcher** (tap the name at the top → **Manage**).
+    Remove asks first (what stops, what is kept 30 days) and has Undo. **Add another business** opens the 3-step flow full screen;
+    when the plan is full it shows Upgrade. Hub's list has "Add or remove businesses", which opens the same switcher.
 
 File: `src/pages/Hub.jsx` (sample settings only).

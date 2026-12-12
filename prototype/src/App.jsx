@@ -56,7 +56,7 @@ export default function App() {
             <>
               <p className="text-xs2 text-ink-2 leading-snug -mt-1">
                 {page === 'home'
-                  ? 'Left phone: owner with one business. Right phone: owner or agency with many businesses. Tap Create in the phone for Create and From video.'
+                  ? 'Left phone: one-business plan, no switcher (more businesses = plan change, Hub → Plan). Right phone: Agency plan, add or remove businesses in the switcher (tap the name → Manage). Tap Create for Create and From video.'
                   : 'Left phone: salon photo post (person → consent tick). Right phone: IPO carousel (finance safe claims). From Home: Open → Edit in full editor.'}
               </p>
               <Group label="State">
@@ -86,10 +86,10 @@ export default function App() {
             </Phone>
           )) : (
             <>
-              <Phone dims={dims} scale={scale} lang={lang} title="Single business" sub="Tara Beauty Salon only · no switcher">
+              <Phone dims={dims} scale={scale} lang={lang} title="Single business" sub="One-business plan · no switcher">
                 <Home key={`s-${scenario}-${run}`} variant="single" lang={lang} scenario={scenario} onScenario={setScenario} />
               </Phone>
-              <Phone dims={dims} scale={scale} lang={lang} title="Multiple businesses" sub="All businesses + switcher · tap the name">
+              <Phone dims={dims} scale={scale} lang={lang} title="Multiple businesses" sub="Agency plan · switcher to add / remove">
                 <Home key={`m-${scenario}-${run}`} variant="multi" lang={lang} scenario={scenario} onScenario={setScenario} />
               </Phone>
             </>
