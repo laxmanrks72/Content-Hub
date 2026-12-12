@@ -11,7 +11,13 @@ import { BUSINESSES, T, bizById } from '../data.js'
 const cx = (...c) => c.filter(Boolean).join(' ')
 const NE_DIGITS = '०१२३४५६७८९'
 const neNum = (s) => String(s).replace(/\d/g, (d) => NE_DIGITS[d])
-const fmtK = (n) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k` : String(n))
+// 950 · 4.8k · 53k · 999k · 1.1M · 12M (never "1001k")
+const fmtK = (n) => {
+  const short = (v, unit) => `${v.toFixed(v < 10 ? 1 : 0).replace(/\.0$/, '')}${unit}`
+  if (n >= 999500) return short(n / 1e6, 'M')
+  if (n >= 1000) return short(n / 1e3, 'k')
+  return String(n)
+}
 
 /* --------- sample numbers (deterministic per business + period) --------- */
 const BASE = {
