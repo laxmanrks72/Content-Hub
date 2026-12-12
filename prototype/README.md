@@ -140,3 +140,14 @@ File: `src/pages/Replies.jsx`; sample messages in `REPLIES` (`src/data.js`).
 - States: Loading, Offline (saved numbers), Error, empty ("Numbers come after your first posts").
 
 File: `src/pages/Insights.jsx` (sample numbers only).
+
+## Hub (§6.10) — bottom nav → Hub
+
+- Businesses list: avatar, type, handles, agents, status chip (All good / Re-login needed / Setting up), **Add a new business**.
+- Per business: social accounts (connected / connect / log in again), posting mode (Share yourself vs Auto-post),
+  brand kit, content rules (toggles), agents (on/off, last/next run, **Run now**, today's log), team & roles,
+  plan & usage, post language, notifications.
+- **Add a new business**: 3 steps with a progress bar: basics (logo, name, type) → content rules (suggested by type) → social accounts.
+- With one business selected, Hub opens that business; back goes to the list.
+
+File: `src/pages/Hub.jsx` (sample settings only).
