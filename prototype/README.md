@@ -92,3 +92,15 @@ In Create, the **From video** card opens Video Studio (full screen, 6 steps):
 Approve all goes back to Home → Done with the 3 Reels scheduled. Rule shown on every step: AI never changes a face or a voice; licensed music only.
 
 File: `src/pages/VideoStudio.jsx`.
+
+## Calendar (§6.6) — bottom nav → Calendar
+
+- Week strip with status dots (Posted · Approved · Waiting · Drafting) and festival/marker dots; **Week / Month** toggle.
+- Day list: time, title, status chip, platforms. **Drag the grip (⋮⋮) onto another day** to reschedule (Undo in the toast). Posted posts can't move.
+- Markers: festivals (Ghatasthapana, Fulpati; upcoming Dashain, Tihar, Chhath, New Year, Shrawan 1), salary day, haat-bazaar day (Hariyali), IPO open / close / result (IPO Nepal).
+- Best time to post hint, content mix bar (offers / tips / notices / engagement) with a suggestion, empty slot card
+  ("Result day? The post is added on its own." for IPO, "+ Add post" for others).
+- A Waiting post opens the Review / Editor; approving there marks it Approved in the calendar.
+- States follow the State control: Loading, empty week ("Let Planner fill this week"), Offline (no rescheduling), Error.
+
+File: `src/pages/Calendar.jsx` (sample week, placeholders only).

@@ -12,6 +12,7 @@ import {
 import Create from './Create.jsx'
 import Editor from './Editor.jsx'
 import VideoStudio from './VideoStudio.jsx'
+import Calendar from './Calendar.jsx'
 import { AGENT_ACTIVITY, APPROVE_ITEMS, BUSINESSES, DONE_ITEMS, REPLIES, T, bizById } from '../data.js'
 
 const NAVY = '#0E1726'
@@ -156,6 +157,9 @@ export default function Home({ lang, scenario, onScenario, variant = 'multi' }) 
       <main key={`${selected}-${nav}`} className="flex-1 overflow-y-auto no-scrollbar px-4 pt-4 pb-6 flex flex-col gap-4 motion-safe:animate-content-in">
         {nav === 'create' ? (
           <Create lang={lang} phase={phase} scope={selected} used={used} onRetry={retry} onSend={sendToQueue} onToast={showToast} onVideo={setStudio} />
+        ) : nav === 'calendar' ? (
+          <Calendar lang={lang} phase={phase} scope={selected} doneIds={done.map((d) => d.from?.id).filter(Boolean)} onRetry={retry}
+            onOpen={(p) => setEditing({ item: p, note: false })} onCreate={() => setNav('create')} onToast={showToast} />
         ) : phase === 'loading' ? <HomeSkeleton /> : phase === 'error' ? (
           <Card className="mt-6 p-2">
             <div className="flex flex-col items-center text-center px-6 py-8 gap-3">
@@ -229,7 +233,7 @@ export default function Home({ lang, scenario, onScenario, variant = 'multi' }) 
       )}
 
       <BottomNav items={navItems} active={nav} accent={biz?.id === 'ipo' ? NAVY : '#2F4FD8'}
-        onChange={(id) => { if (id === 'home' || id === 'create') { setNav(id); return } showToast({ text: lang === 'en' ? `${navItems.find((n) => n.id === id).label} screen is the next step of this prototype` : `${navItems.find((n) => n.id === id).label} स्क्रिन अर्को चरणमा बन्छ` }) }} />
+        onChange={(id) => { if (id === 'home' || id === 'create' || id === 'calendar') { setNav(id); return } showToast({ text: lang === 'en' ? `${navItems.find((n) => n.id === id).label} screen is the next step of this prototype` : `${navItems.find((n) => n.id === id).label} स्क्रिन अर्को चरणमा बन्छ` }) }} />
 
       {/* ---------- Workspace switcher sheet ---------- */}
       <Sheet open={switcher} onClose={() => setSwitcher(false)} title={t(T.switchBusiness)}>
