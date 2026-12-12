@@ -1,0 +1,80 @@
+# Content Hub — Design System + Home prototype
+
+Interactive React + Tailwind prototype built from **Content Hub App - UIUX Design Prompt.md**
+(section 4 Design system, section 6.2 Home, Business mode).
+
+## Kasari chalaune (how to run)
+
+1. Install **Node.js 20.19 or newer** (LTS from https://nodejs.org). Check with `node -v`.
+2. Open a terminal (PowerShell) in this folder:
+   ```
+   cd "D:\Content Hub App\prototype"
+   npm install
+   npm run dev
+   ```
+3. Browser ma `http://localhost:5173` khulchha (opens on its own).
+
+Fonts (Plus Jakarta Sans, Inter, Mukta) load from Google Fonts, so first open needs internet.
+
+## What is inside
+
+Top bar has two pages:
+
+**Design system** — colours (with live contrast ratios), mode accents, type scale in English + Nepali,
+shape/spacing, icons (1.8px outline), buttons (incl. Simple mode 54px), status chips, inputs,
+segmented control, cards, bottom nav for all 4 modes, sheet, toasts, empty / error / skeleton.
+
+**Home · Business mode** — two phones side by side (390×844 or Android 360×800). Left = owner with a single business (Tara, no switcher, no business tags). Right = multiple businesses (All businesses + switcher). The controls on top change both phones:
+
+| Control | What it shows |
+|---|---|
+| State: Default | Summary card, Approve / Replies / Done tabs, approve cards, replies summary, agent activity |
+| State: Loading | Skeleton shimmer |
+| State: Empty | "सबै काम सकियो ✓" with next post time |
+| State: Offline | Dark offline bar; approvals are saved and sent later |
+| State: Error | Error card with Try again (goes to loading → default) |
+| State: Plan limit | Warning banner with Upgrade / Buy pack |
+| Language | English / नेपाली for all UI text |
+
+Try in the phone:
+- Right phone: tap the business name (top-left) → **workspace switcher sheet** (spring slide-up, rows stagger in, one highlight glides to the business you tap and the check pops in before the sheet closes, drag the handle down to dismiss) (All businesses, Tara Beauty Salon,
+  IPO Nepal, Daily Income & Expense Book, Hariyali Krishi Firm, Add another business).
+  The summary card takes the selected business's colour; IPO Nepal swaps Calendar for **Market** in the nav.
+- **Approve** on a card → card moves to Done + toast with **Undo**.
+- **Open** → quick review sheet (preview, caption, checks, Request changes / Approve).
+- Bottom nav **Create** (§6.3) → monthly counter ("12 of 30 posts"), Quick start (From photo · From a line · By voice) and More ways.
+  Right phone shows a **Create for** business picker. Working flows: **From a line** (example chips, platforms → 3 versions → Send for approval),
+  **By voice** (live Nepali transcript), **From photo** (AI-sees chips, product/price), **Offer builder** (live preview, 2 posts + last-day reminder),
+  **From an idea** (Planner suggestion → fills From a line). New drafts land at the top of Home's Approve queue and the counter goes up.
+  Template / Carousel / Story / Repurpose are the next step. States: Loading, Error, Offline (saved for later), Plan limit (30 of 30, buttons off).
+- **Replies** tab → "safe replies ready — Send all", per-reply Send / Edit / Skip, a complaint card that needs you.
+
+All numbers are sample data; company names are placeholders like [Company], [X]%.
+
+## Files
+
+```
+src/index.css              design tokens (Tailwind v4 @theme)
+src/components/ui.jsx      shared components (Button, Chip, Card, Segmented, BottomNav, Sheet, Toast, ...)
+src/data.js                sample businesses, posts, replies, EN/NE strings
+src/pages/DesignSystem.jsx design system page
+src/pages/Home.jsx         Business Home screen + states
+src/pages/Create.jsx       Create hub (§6.3) + flows
+src/App.jsx                page switcher + state controls + phone frame
+```
+
+## Review / Editor (§6.4)
+
+Third tab **Review / Editor**: two phones (Tara salon photo post with a person → consent tick; IPO Nepal carousel → finance safe claims).
+States: Default · Loading · Regenerating (shimmer) · Check failed (red row + "Remove the claim") · Approved · Offline.
+
+In the editor: platform preview (Facebook 1:1 · Instagram 4:5 · TikTok 9:16 · Story, preview resizes), 3 style variants,
+quick fixes (छोटो बनाऊ, अझ रमाइलो, Formal, मूल्य थप, अंग्रेजीमा पनि — each makes a new version), caption edit with
+character count per platform + hashtag chips + Preeti→Unicode note, design sheets (template, brand-kit colours only,
+text size/position, photo brightness/crop; background removal blocked for photos with people), checks panel, consent row,
+schedule (Nepal time, best-time suggestion), version history, sticky Request changes / Approve (disabled with the reason).
+
+From Home: **Open** → quick sheet → **Edit in full editor**, or **Request changes** opens the editor with the note box.
+Approving in the editor goes back to Home, moves the post to Done and shows the Undo toast.
+
+Files: `src/pages/Editor.jsx`, `src/components/PostCanvas.jsx` (post render + drawn photos), `src/data-create.js` (editor copy per business).
