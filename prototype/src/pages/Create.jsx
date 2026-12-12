@@ -5,7 +5,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import {
   Camera, Type, Mic, Lightbulb, LayoutTemplate, BadgePercent, GalleryHorizontal, Smartphone, Repeat2,
   ImagePlus, Images, Sparkles, Send, RefreshCw, Check, ShieldCheck, Square, TriangleAlert, CircleAlert,
-  ChevronRight, UserRound,
+  ChevronRight, UserRound, Video, Upload,
 } from 'lucide-react'
 import { Avatar, Button, Card, Chip, Icon, PostThumb, Sheet, SheetRow, Skeleton } from '../components/ui.jsx'
 import { BUSINESSES, T, bizById } from '../data.js'
@@ -104,7 +104,7 @@ const VALIDITY = [
 
 const short = (s, n = 26) => (s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s)
 
-export default function Create({ lang, phase, scope, used, onRetry, onSend, onToast }) {
+export default function Create({ lang, phase, scope, used, onRetry, onSend, onToast, onVideo }) {
   const t = (o) => o[lang]
   const [forBiz, setForBiz] = useState(scope === 'all' ? BUSINESSES[0].id : scope)
   const [flow, setFlow] = useState(null)
@@ -209,6 +209,17 @@ export default function Create({ lang, phase, scope, used, onRetry, onSend, onTo
           ))}
         </ul>
       </section>
+
+      {/* From video → Video Studio (§6.5) */}
+      <Card as="button" type="button" onClick={() => (atLimit ? onToast({ text: t(L.limitTitle) }) : onVideo?.(forBiz))}
+        className="w-full p-3.5 flex items-center gap-3 text-left hover:bg-[#FBFCFD] active:scale-[0.98] transition-transform">
+        <span className="h-12 w-12 rounded-xl bg-ink text-white grid place-items-center shrink-0"><Icon as={Video} size={24} /></span>
+        <span className="flex-1 min-w-0">
+          <span className="block text-body font-semibold leading-tight">{lang === 'en' ? 'From video' : 'भिडियोबाट'} <span className="text-xs2 font-semibold text-primary bg-primary-soft rounded-full px-1.5 py-0.5 ml-1">{lang === 'en' ? 'New' : 'नयाँ'}</span></span>
+          <span className="block text-xs2 text-ink-2 leading-snug mt-0.5">{lang === 'en' ? 'Upload a video → AI makes Reels with subtitles. You edit and approve.' : 'भिडियो अपलोड → AI ले सबटाइटलसहित रिल बनाउँछ। तपाईं मिलाएर स्वीकृत गर्नुहोस्।'}</span>
+        </span>
+        <span className="h-10 w-10 rounded-xl bg-primary-soft text-primary grid place-items-center shrink-0"><Icon as={Upload} size={19} /></span>
+      </Card>
 
       <section aria-labelledby="create-more">
         <h2 id="create-more" className="font-display text-[16px] font-extrabold mb-2">{t(L.more)}</h2>

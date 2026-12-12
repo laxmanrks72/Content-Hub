@@ -11,6 +11,7 @@ import {
 } from '../components/ui.jsx'
 import Create from './Create.jsx'
 import Editor from './Editor.jsx'
+import VideoStudio from './VideoStudio.jsx'
 import { AGENT_ACTIVITY, APPROVE_ITEMS, BUSINESSES, DONE_ITEMS, REPLIES, T, bizById } from '../data.js'
 
 const NAVY = '#0E1726'
@@ -27,6 +28,7 @@ export default function Home({ lang, scenario, onScenario, variant = 'multi' }) 
   const [done, setDone] = useState(DONE_ITEMS)
   const [switcher, setSwitcher] = useState(false)
   const [preview, setPreview] = useState(null)
+  const [studio, setStudio] = useState(null) // business id for Video Studio (§6.5)
   const [editing, setEditing] = useState(null) // { item, note } — full Review / Editor (§6.4)
   const [toast, setToast] = useState(null)
   const [nav, setNav] = useState('home')
@@ -153,7 +155,7 @@ export default function Home({ lang, scenario, onScenario, variant = 'multi' }) 
       {/* ---------- Scroll area ---------- */}
       <main key={`${selected}-${nav}`} className="flex-1 overflow-y-auto no-scrollbar px-4 pt-4 pb-6 flex flex-col gap-4 motion-safe:animate-content-in">
         {nav === 'create' ? (
-          <Create lang={lang} phase={phase} scope={selected} used={used} onRetry={retry} onSend={sendToQueue} onToast={showToast} />
+          <Create lang={lang} phase={phase} scope={selected} used={used} onRetry={retry} onSend={sendToQueue} onToast={showToast} onVideo={setStudio} />
         ) : phase === 'loading' ? <HomeSkeleton /> : phase === 'error' ? (
           <Card className="mt-6 p-2">
             <div className="flex flex-col items-center text-center px-6 py-8 gap-3">
@@ -254,6 +256,19 @@ export default function Home({ lang, scenario, onScenario, variant = 'multi' }) 
           onEdit={() => { setEditing({ item: preview, note: false }); setPreview(null) }}
           onChanges={() => { setEditing({ item: preview, note: true }); setPreview(null) }} />}
       </Sheet>
+
+      {/* ---------- Video Studio (full screen, §6.5) ---------- */}
+      {studio && (
+        <div className="absolute inset-0 z-[45] motion-safe:animate-content-in">
+          <VideoStudio lang={lang} bizId={studio} offline={offline} onClose={() => setStudio(null)}
+            onApproveAll={(reels) => {
+              setStudio(null)
+              setDone((d) => [...reels.map((r) => ({ id: 'd-' + r.id, biz: r.biz, title: r.title, state: 'approved', when: { en: `Goes out ${r.out.en}`, ne: `${r.out.ne} जान्छ` }, by: 'Rks', from: r })), ...d])
+              setNav('home'); setTab('done')
+              showToast({ text: lang === 'en' ? `${reels.length} Reels approved and scheduled` : `${reels.length} रिल स्वीकृत र तालिकामा राखियो` })
+            }} />
+        </div>
+      )}
 
       {/* ---------- Review / Editor (full screen, §6.4) ---------- */}
       {editing && (

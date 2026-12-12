@@ -78,3 +78,17 @@ From Home: **Open** → quick sheet → **Edit in full editor**, or **Request ch
 Approving in the editor goes back to Home, moves the post to Done and shows the Undo toast.
 
 Files: `src/pages/Editor.jsx`, `src/components/PostCanvas.jsx` (post render + drawn photos), `src/data-create.js` (editor copy per business).
+
+## Video Studio (§6.5) — Create → From video
+
+In Create, the **From video** card opens Video Studio (full screen, 6 steps):
+1. **Upload** — from phone or record, upload progress (pauses offline and resumes), video minutes left on plan.
+2. **What AI found** — highlights timeline (key point, funny moment, filler), editable Nepali transcript, output choice (3 Reels · 1 long video · quote posts · carousel).
+3. **Edit clips** — 3 Reels as tabs, 9:16 preview that plays, trim start/end (warns outside 30–60s), hook for the first 3 seconds, auto-reframe and remove pauses/“umm”.
+4. **Subtitles** — नेपाली / English / both, Bold pop · Clean · Karaoke, size, position, quick word fixes.
+5. **Music & extras** — licensed music by mood, lower music when someone talks, brand intro/outro, paid partnership label.
+6. **Thumbnail & review** — 3 frames + title (≤ 28 chars), platforms per Reel (TikTok, Reels, Shorts, Facebook), schedule, **Approve all**.
+
+Approve all goes back to Home → Done with the 3 Reels scheduled. Rule shown on every step: AI never changes a face or a voice; licensed music only.
+
+File: `src/pages/VideoStudio.jsx`.
