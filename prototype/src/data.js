@@ -79,14 +79,36 @@ export const APPROVE_ITEMS = [
 ]
 
 export const REPLIES = [
-  { id: 'r1', biz: 'tara', who: 'Sita K.', platform: 'IG', time: { en: '12 min', ne: '१२ मिनेट' }, tag: 'booking',
+  { id: 'r1', biz: 'tara', who: 'Sita K.', platform: 'IG', kind: 'message', time: { en: '12 min', ne: '१२ मिनेट' }, tag: 'booking',
     msg: { en: 'Facial ko lagi Saturday 2 baje slot cha?', ne: 'फेसियलको लागि शनिबार २ बजे स्लट छ?' },
+    booking: { service: { en: 'facial', ne: 'फेसियल' }, day: { en: 'Saturday', ne: 'शनिबार' }, asked: 1,
+      slots: [{ en: '11:00 AM', ne: 'बिहान ११:००' }, { en: '2:00 PM', ne: 'दिउँसो २:००' }, { en: '4:30 PM', ne: 'बेलुका ४:३०' }] },
     draft: { en: 'Yes! Saturday 2:00 PM is free. Shall we book it for you?', ne: 'छ! शनिबार २:०० बजे खाली छ। तपाईंको नाममा बुक गरौँ?' }, safe: true },
-  { id: 'r2', biz: 'ipo', who: 'Bikash T.', platform: 'FB', time: { en: '25 min', ne: '२५ मिनेट' }, tag: 'question',
+  { id: 'r2', biz: 'ipo', who: 'Bikash T.', platform: 'FB', kind: 'comment', time: { en: '25 min', ne: '२५ मिनेट' }, tag: 'question',
     msg: { en: 'Minimum kati kitta bharna milcha?', ne: 'न्यूनतम कति कित्ता भर्न मिल्छ?' },
     draft: { en: 'Minimum is [X] units for this issue. You can apply via Mero Share.', ne: 'यो इस्युमा न्यूनतम [X] कित्ता हो। मेरो सेयरबाट भर्न सकिन्छ।' }, safe: true },
-  { id: 'r3', biz: 'tara', who: 'Anita R.', platform: 'FB', time: { en: '1 h', ne: '१ घण्टा' }, tag: 'complaint',
+  { id: 'r3', biz: 'tara', who: 'Anita R.', platform: 'FB', kind: 'comment', time: { en: '1 h', ne: '१ घण्टा' }, tag: 'complaint', reason: 'complaint',
     msg: { en: 'Last time ko hair colour ramro bhayena.', ne: 'अघिल्लो पटकको हेयर कलर राम्रो भएन।' },
+    safeLine: { en: 'Sorry about that. Please message us, we will fix it for free.', ne: 'माफ गर्नुहोस्। म्यासेज गर्नुहोस्, हामी निःशुल्क मिलाइदिन्छौँ।' },
+    draft: null, safe: false },
+  { id: 'r4', biz: 'hariyali', who: 'Ram B.', platform: 'Viber', kind: 'message', time: { en: '18 min', ne: '१८ मिनेट' }, tag: 'order',
+    msg: { en: 'Bholi ko lagi 3 kg golbheda chaiyo.', ne: 'भोलिको लागि ३ केजी गोलभेडा चाहियो।' },
+    order: { item: { en: 'tomatoes', ne: 'गोलभेडा' }, unit: { en: 'kg', ne: 'केजी' }, qty: 3, price: 80 },
+    draft: { en: 'Confirmed: 3 kg tomatoes, Rs. 240. Pick up tomorrow at the haat bazaar.', ne: 'पक्का: ३ केजी गोलभेडा, रु. २४०। भोलि हाटबजारमा लिनुहोस्।' }, safe: true },
+  { id: 'r5', biz: 'tara', who: 'Puja M.', platform: 'IG', kind: 'comment', time: { en: '40 min', ne: '४० मिनेट' }, tag: 'question',
+    msg: { en: 'Keratin ko price kati ho?', ne: 'केराटिनको मूल्य कति हो?' },
+    draft: { en: 'Keratin starts at Rs. [X]. We sent you the full price list in a message.', ne: 'केराटिन रु. [X] देखि सुरु हुन्छ। पूरा मूल्य सूची म्यासेजमा पठायौँ।' }, safe: true },
+  { id: 'r6', biz: 'tara', who: 'Kabita S.', platform: 'FB', kind: 'message', time: { en: '2 h', ne: '२ घण्टा' }, tag: 'complaint', reason: 'medical',
+    msg: { en: 'Pregnant chu, hair colour garda safe huncha?', ne: 'गर्भवती छु, कपाल रंगाउँदा सुरक्षित हुन्छ?' },
+    safeLine: { en: 'Thank you for asking. Please check with your doctor first, then we can suggest gentle options.', ne: 'सोध्नुभएकोमा धन्यवाद। पहिले डाक्टरसँग सोध्नुहोस्, अनि हामी हल्का विकल्प सुझाउँछौँ।' },
+    draft: null, safe: false },
+  { id: 'r7', biz: 'expense', who: 'Suman G.', platform: 'FB', kind: 'message', time: { en: '3 h', ne: '३ घण्टा' }, tag: 'complaint', reason: 'refund',
+    msg: { en: 'Premium kineko thiye, paisa firta paucha?', ne: 'प्रिमियम किनेको थिएँ, पैसा फिर्ता पाउँछु?' },
+    safeLine: { en: 'Sorry for the trouble. Please share your payment ID and we will check it today.', ne: 'असुविधाको लागि माफ गर्नुहोस्। भुक्तानी ID पठाउनुहोस्, आजै हेर्छौँ।' },
+    draft: null, safe: false },
+  { id: 'r8', biz: 'ipo', who: 'Nabin K.', platform: 'TT', kind: 'comment', time: { en: '1 h', ne: '१ घण्टा' }, tag: 'complaint', reason: 'advice',
+    msg: { en: 'Kun share kinda profit huncha?', ne: 'कुन सेयर किन्दा नाफा हुन्छ?' },
+    safeLine: { en: 'We share news, not buy or sell advice. Please talk to a licensed broker.', ne: 'हामी समाचार दिन्छौँ, किन्ने-बेच्ने सल्लाह होइन। लाइसेन्स भएको ब्रोकरसँग सोध्नुहोस्।' },
     draft: null, safe: false },
 ]
 
@@ -165,6 +187,6 @@ export const T = {
     designer: { en: 'Designer', ne: 'डिजाइनर' }, editor: { en: 'Editor', ne: 'सम्पादक' },
   },
   tags: {
-    booking: { en: 'Booking', ne: 'बुकिङ' }, question: { en: 'Question', ne: 'प्रश्न' }, complaint: { en: 'Needs you', ne: 'तपाईं चाहिन्छ' },
+    booking: { en: 'Booking', ne: 'बुकिङ' }, question: { en: 'Question', ne: 'प्रश्न' }, complaint: { en: 'Needs you', ne: 'तपाईं चाहिन्छ' }, order: { en: 'Order', ne: 'अर्डर' },
   },
 }

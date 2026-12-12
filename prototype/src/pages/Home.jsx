@@ -14,6 +14,7 @@ import Editor from './Editor.jsx'
 import VideoStudio from './VideoStudio.jsx'
 import Calendar from './Calendar.jsx'
 import { Market, Ideas } from './Market.jsx'
+import Replies from './Replies.jsx'
 import { AGENT_ACTIVITY, APPROVE_ITEMS, BUSINESSES, DONE_ITEMS, REPLIES, T, bizById } from '../data.js'
 
 const NAVY = '#0E1726'
@@ -69,10 +70,11 @@ export default function Home({ lang, scenario, onScenario, variant = 'multi' }) 
     })
   }
 
-  const sendAllSafe = () => {
-    const n = myReplies.filter((r) => r.safe).length
-    setReplies((rs) => rs.filter((r) => !(r.safe && inScope(r))))
-    showToast({ text: lang === 'en' ? `${n} replies sent` : `${n} जवाफ पठाइयो` })
+  const sendAllSafe = (list = myReplies.filter((r) => r.safe)) => {
+    const ids = list.map((r) => r.id)
+    const before = replies
+    setReplies((rs) => rs.filter((r) => !ids.includes(r.id)))
+    showToast({ text: lang === 'en' ? `${ids.length} replies sent` : `${ids.length} जवाफ पठाइयो`, undo: () => { setReplies(before); setToast(null) } })
   }
 
   // Pick a business: the highlight + check move first, then the sheet slides away
@@ -223,10 +225,16 @@ export default function Home({ lang, scenario, onScenario, variant = 'multi' }) 
               </>
             )}
 
-            {tab === 'replies' && <RepliesList lang={lang} replies={myReplies} showBiz={!biz}
+            {tab === 'replies' && <Replies lang={lang} replies={myReplies} scope={selected} offline={offline} onToast={showToast}
               onSendAll={sendAllSafe}
-              onSend={(r) => { setReplies((rs) => rs.filter((x) => x.id !== r.id)); showToast({ text: lang === 'en' ? `Reply sent to ${r.who}` : `${r.who} लाई जवाफ पठाइयो` }) }}
-              onSkip={(r) => setReplies((rs) => rs.filter((x) => x.id !== r.id))} />}
+              onSend={(r) => {
+                setReplies((rs) => rs.filter((x) => x.id !== r.id))
+                showToast({ text: offline ? (lang === 'en' ? `Saved. Goes to ${r.who} when you are online.` : `सेभ भयो। इन्टरनेट आएपछि ${r.who} लाई जान्छ।`) : (lang === 'en' ? `Reply sent to ${r.who}` : `${r.who} लाई जवाफ पठाइयो`) })
+              }}
+              onSkip={(r) => {
+                setReplies((rs) => rs.filter((x) => x.id !== r.id))
+                showToast({ text: lang === 'en' ? 'Moved out of the list' : 'सूचीबाट हटाइयो', undo: () => { setReplies((rs) => [r, ...rs]); setToast(null) } })
+              }} />}
 
             {tab === 'done' && <DoneList lang={lang} items={myDone} showBiz={!biz} />}
           </>
@@ -390,56 +398,6 @@ function AgentActivity({ lang }) {
         ))}
       </Card>
     </section>
-  )
-}
-
-function RepliesList({ lang, replies, showBiz, onSendAll, onSend, onSkip }) {
-  const t = (o) => o[lang]
-  const safe = replies.filter((r) => r.safe).length
-  if (replies.length === 0) {
-    return <Card><EmptyState icon={CircleCheck} title={t(T.noReplies)} body={lang === 'en' ? 'New comments and messages will appear here with a draft answer.' : 'नयाँ कमेन्ट र म्यासेज ड्राफ्ट जवाफसहित यहाँ आउँछन्।'} /></Card>
-  }
-  return (
-    <div className="flex flex-col gap-3">
-      {safe > 0 && (
-        <div className="rounded-2xl bg-success-soft border border-[#BFE3D3] p-3 flex items-center gap-3">
-          <Icon as={ShieldCheck} className="text-success shrink-0" />
-          <p className="flex-1 text-sm2 font-semibold text-success">{safe} {t(T.safeReplies)}</p>
-          <Button size="compact" variant="success" icon={Send} onClick={onSendAll}>{t(T.sendAll)}</Button>
-        </div>
-      )}
-      {replies.map((r) => (
-        <Card key={r.id} className="p-3.5">
-          <div className="flex items-center gap-2 flex-wrap">
-            <PlatformBadge p={r.platform} />
-            <span className="font-semibold text-sm2">{r.who}</span>
-            <span className="text-xs2 text-ink-2">· {t(r.time)}</span>
-            <span className="ml-auto"><Chip tone={r.safe ? 'neutral' : 'needsYou'}>{t(T.tags[r.tag])}</Chip></span>
-          </div>
-          {showBiz && <div className="mt-2"><BizTag biz={bizById[r.biz]} lang={lang} /></div>}
-          <p className="mt-2 text-body" lang="ne">“{r.msg.ne}”</p>
-          {r.draft ? (
-            <>
-              <div className="mt-2 rounded-xl bg-[#F5F7FF] border border-primary-soft p-2.5">
-                <p className="text-[11px] font-semibold text-primary flex items-center gap-1"><Icon as={Sparkles} size={13} />{lang === 'en' ? 'AI draft' : 'AI ड्राफ्ट'}</p>
-                <p className="text-sm2 mt-0.5">{t(r.draft)}</p>
-              </div>
-              <div className="mt-3 grid grid-cols-3 gap-2">
-                <Button size="compact" variant="ghost" onClick={() => onSkip(r)}>{t(T.skip)}</Button>
-                <Button size="compact" variant="secondary" icon={PenLine}>{t(T.edit)}</Button>
-                <Button size="compact" icon={Send} onClick={() => onSend(r)}>{t(T.send)}</Button>
-              </div>
-            </>
-          ) : (
-            <div className="mt-2 rounded-xl bg-warn-soft p-2.5">
-              <p className="text-sm2 font-semibold text-warn flex items-center gap-1.5"><Icon as={CircleAlert} size={15} />{t(T.needsYouReason)}</p>
-              <p className="text-sm2 text-[#6B4300] mt-1">{lang === 'en' ? 'Suggested safe line: “Sorry about that. Please message us — we will fix it for free.”' : 'सुझाव: “माफ गर्नुहोस्। म्यासेज गर्नुहोस्, हामी निःशुल्क मिलाइदिन्छौँ।”'}</p>
-              <Button size="compact" variant="secondary" className="mt-2.5" icon={PenLine} full>{t(T.writeOwn)}</Button>
-            </div>
-          )}
-        </Card>
-      ))}
-    </div>
   )
 }
 

@@ -116,3 +116,16 @@ File: `src/pages/Calendar.jsx` (sample week, placeholders only).
 - Offline: read-only with a saved-data note. Loading, Error and Plan limit follow the State control.
 
 File: `src/pages/Market.jsx` (exports `Market` and `Ideas`; names and dates are placeholders).
+
+## Replies (§6.8) — Home → Replies tab
+
+- Tabs All · Comments · Messages · Bookings/Orders (label follows the business), with counts.
+- "n safe replies ready — Send all" banner (Undo in the toast).
+- Reply card: platform, name, comment/message, time, tag, original message, AI draft, **Send / Edit / Skip**.
+- Booking reply shows free slots from the calendar; picking another slot rewrites the draft.
+  Order reply has a quantity stepper; the draft confirms quantity and total.
+- Needs-you cards (complaint, health question, refund, investment advice): no draft, the reason,
+  a suggested safe line ("Use this line") and **Write my own answer**.
+- Offline: Send becomes Queue and replies go out when back online.
+
+File: `src/pages/Replies.jsx`; sample messages in `REPLIES` (`src/data.js`).
