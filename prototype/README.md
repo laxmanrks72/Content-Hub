@@ -104,3 +104,15 @@ File: `src/pages/VideoStudio.jsx`.
 - States follow the State control: Loading, empty week ("Let Planner fill this week"), Offline (no rescheduling), Error.
 
 File: `src/pages/Calendar.jsx` (sample week, placeholders only).
+
+## Market (IPO Nepal) and Ideas (§6.7)
+
+- **Market** — pick IPO Nepal, then bottom nav → Market (or Calendar → Market). Tabs Upcoming · Open · Results;
+  company cards with IPO / FPO / RES badge, dates and units grid, post status chip, **Review post** (opens the Editor)
+  or **Make post now** (adds a draft to Approve). Source-check note with "check again".
+- **Ideas** — other businesses: Calendar → Ideas. Tabs Seasonal · Products (App features for the expense app) · Tips;
+  idea cards with a reason line and format chip, **Make this post** / **Not now** (Undo), and
+  **+ Add your own idea** with a simulated voice input.
+- Offline: read-only with a saved-data note. Loading, Error and Plan limit follow the State control.
+
+File: `src/pages/Market.jsx` (exports `Market` and `Ideas`; names and dates are placeholders).

@@ -13,6 +13,7 @@ import Create from './Create.jsx'
 import Editor from './Editor.jsx'
 import VideoStudio from './VideoStudio.jsx'
 import Calendar from './Calendar.jsx'
+import { Market, Ideas } from './Market.jsx'
 import { AGENT_ACTIVITY, APPROVE_ITEMS, BUSINESSES, DONE_ITEMS, REPLIES, T, bizById } from '../data.js'
 
 const NAVY = '#0E1726'
@@ -159,7 +160,13 @@ export default function Home({ lang, scenario, onScenario, variant = 'multi' }) 
           <Create lang={lang} phase={phase} scope={selected} used={used} onRetry={retry} onSend={sendToQueue} onToast={showToast} onVideo={setStudio} />
         ) : nav === 'calendar' ? (
           <Calendar lang={lang} phase={phase} scope={selected} doneIds={done.map((d) => d.from?.id).filter(Boolean)} onRetry={retry}
-            onOpen={(p) => setEditing({ item: p, note: false })} onCreate={() => setNav('create')} onToast={showToast} />
+            onOpen={(p) => setEditing({ item: { ...p, due: p.time }, note: false })} onCreate={() => setNav('create')} onToast={showToast}
+            onIdeas={() => setNav('ideas')} onMarket={() => setNav('market')} />
+        ) : nav === 'market' && selected === 'ipo' ? (
+          <Market lang={lang} phase={phase} doneIds={done.map((d) => d.from?.id).filter(Boolean)} onRetry={retry}
+            onOpen={(it) => setEditing({ item: it, note: false })} onSend={sendToQueue} onToast={showToast} onCalendar={() => setNav('calendar')} />
+        ) : nav === 'ideas' || nav === 'market' ? (
+          <Ideas lang={lang} phase={phase} scope={selected} onRetry={retry} onSend={sendToQueue} onToast={showToast} onCalendar={() => setNav('calendar')} />
         ) : phase === 'loading' ? <HomeSkeleton /> : phase === 'error' ? (
           <Card className="mt-6 p-2">
             <div className="flex flex-col items-center text-center px-6 py-8 gap-3">
@@ -232,8 +239,8 @@ export default function Home({ lang, scenario, onScenario, variant = 'multi' }) 
         </div>
       )}
 
-      <BottomNav items={navItems} active={nav} accent={biz?.id === 'ipo' ? NAVY : '#2F4FD8'}
-        onChange={(id) => { if (id === 'home' || id === 'create' || id === 'calendar') { setNav(id); return } showToast({ text: lang === 'en' ? `${navItems.find((n) => n.id === id).label} screen is the next step of this prototype` : `${navItems.find((n) => n.id === id).label} स्क्रिन अर्को चरणमा बन्छ` }) }} />
+      <BottomNav items={navItems} active={nav === 'ideas' ? 'calendar' : nav === 'calendar' && selected === 'ipo' ? 'market' : nav === 'market' && selected !== 'ipo' ? 'calendar' : nav} accent={biz?.id === 'ipo' ? NAVY : '#2F4FD8'}
+        onChange={(id) => { if (['home', 'create', 'calendar', 'market'].includes(id)) { setNav(id); return } showToast({ text: lang === 'en' ? `${navItems.find((n) => n.id === id).label} screen is the next step of this prototype` : `${navItems.find((n) => n.id === id).label} स्क्रिन अर्को चरणमा बन्छ` }) }} />
 
       {/* ---------- Workspace switcher sheet ---------- */}
       <Sheet open={switcher} onClose={() => setSwitcher(false)} title={t(T.switchBusiness)}>

@@ -3,10 +3,11 @@
 // (festivals, salary day, haat bazaar, IPO dates) · content mix · best time · empty slot card.
 import { useRef, useState } from 'react'
 import {
-  GripVertical, Plus, Sparkles, Clock, Flag, Wallet, Store, LineChart, TriangleAlert, RefreshCw, CalendarPlus, Bot, Check, Send,
+  GripVertical, Plus, Lightbulb, Sparkles, Clock, Flag, Wallet, Store, LineChart, TriangleAlert, RefreshCw, CalendarPlus, Bot, Check, Send,
 } from 'lucide-react'
 import { BizTag, Button, Card, Chip, Icon, PlatformBadge, Segmented, Skeleton } from '../components/ui.jsx'
 import { T, bizById } from '../data.js'
+import { HeadLink } from './Market.jsx'
 
 const cx = (...c) => c.filter(Boolean).join(' ')
 
@@ -66,7 +67,7 @@ const MARKERS = [
   { day: 6, icon: LineChart, kind: 'ipo', en: 'Result: [Company]', ne: 'नतिजा: [Company]', biz: ['ipo'] },
 ]
 
-export default function Calendar({ lang, phase, scope, doneIds = [], onOpen, onCreate, onToast, onRetry }) {
+export default function Calendar({ lang, phase, scope, doneIds = [], onOpen, onCreate, onToast, onRetry, onIdeas, onMarket }) {
   const tx = (en, ne) => (lang === 'en' ? en : ne)
   const t = (o) => o[lang]
   const num = (n) => (lang === 'en' ? n : neNum(n))
@@ -145,9 +146,14 @@ export default function Calendar({ lang, phase, scope, doneIds = [], onOpen, onC
           <h1 className="font-display text-h1 font-extrabold leading-tight">{tx('Calendar', 'पात्रो')}</h1>
           <p className="text-xs2 text-ink-2">{tx('Sample week · Dashain', 'नमुना हप्ता · दशैँ')}</p>
         </div>
+        <div className="flex flex-col items-end gap-1.5">
+          {scope === 'ipo'
+            ? <HeadLink icon={LineChart} onClick={onMarket}>{tx('Market', 'बजार')}</HeadLink>
+            : <HeadLink icon={Lightbulb} onClick={onIdeas}>{tx('Ideas', 'आइडिया')}</HeadLink>}
         <div className="w-[150px]">
           <Segmented label={tx('Calendar view', 'पात्रो दृश्य')} value={view} onChange={setView}
             options={[{ id: 'week', label: tx('Week', 'हप्ता') }, { id: 'month', label: tx('Month', 'महिना') }]} />
+        </div>
         </div>
       </div>
 
