@@ -54,8 +54,9 @@ export default function Hub({ lang, phase, scope, single, onToast }) {
   const tx = (en, ne) => (lang === 'en' ? en : ne)
   const t = (o) => o[lang]
   const [extra, setExtra] = useState([]) // businesses added in this session
-  const [view, setView] = useState(scope === 'all' ? { name: 'list' } : { name: 'biz', id: scope })
-  const list = (single ? BUSINESSES.filter((b) => b.id === 'tara') : BUSINESSES).concat(extra)
+  // One-business owners only ever see their own business: no list, no "Add a new business" (that is for agencies)
+  const [view, setView] = useState(single ? { name: 'biz', id: 'tara' } : scope === 'all' ? { name: 'list' } : { name: 'biz', id: scope })
+  const list = BUSINESSES.concat(extra)
 
   if (phase === 'loading') {
     return <div className="flex flex-col gap-3" aria-busy="true">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[84px] rounded-2xl" />)}</div>
@@ -76,7 +77,7 @@ export default function Hub({ lang, phase, scope, single, onToast }) {
   }
   if (view.name === 'biz') {
     const b = bizById[view.id] || extra.find((x) => x.id === view.id)
-    return <BizSettings key={b.id} lang={lang} tx={tx} t={t} biz={b} offline={phase === 'offline'} onBack={() => setView({ name: 'list' })} onToast={onToast} />
+    return <BizSettings key={b.id} lang={lang} tx={tx} t={t} biz={b} offline={phase === 'offline'} onBack={single ? null : () => setView({ name: 'list' })} onToast={onToast} />
   }
 
   return (
@@ -154,8 +155,8 @@ function BizSettings({ lang, tx, t, biz, offline, onBack, onToast }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-2 -ml-2">
-        <button type="button" onClick={onBack} aria-label={tx('Back to businesses', 'व्यवसाय सूचीमा फर्कनुहोस्')} className="h-11 w-11 grid place-items-center rounded-xl hover:bg-neutral-soft"><Icon as={ChevronLeft} size={24} /></button>
+      <div className={cx('flex items-center gap-2', onBack && '-ml-2')}>
+        {onBack && <button type="button" onClick={onBack} aria-label={tx('Back to businesses', 'व्यवसाय सूचीमा फर्कनुहोस्')} className="h-11 w-11 grid place-items-center rounded-xl hover:bg-neutral-soft"><Icon as={ChevronLeft} size={24} /></button>}
         <Avatar biz={biz} size={40} />
         <div className="min-w-0">
           <h1 className="font-display text-[19px] font-extrabold leading-tight truncate">{t(biz.name)}</h1>

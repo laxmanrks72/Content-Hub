@@ -148,6 +148,6 @@ File: `src/pages/Insights.jsx` (sample numbers only).
   brand kit, content rules (toggles), agents (on/off, last/next run, **Run now**, today's log), team & roles,
   plan & usage, post language, notifications.
 - **Add a new business**: 3 steps with a progress bar: basics (logo, name, type) → content rules (suggested by type) → social accounts.
-- With one business selected, Hub opens that business; back goes to the list.
+- One-business owner (left phone): Hub shows only that business's settings, with no list and no "Add a new business". Adding businesses is for agencies (right phone).
 
 File: `src/pages/Hub.jsx` (sample settings only).
