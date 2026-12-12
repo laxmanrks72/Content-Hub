@@ -129,3 +129,14 @@ File: `src/pages/Market.jsx` (exports `Market` and `Ideas`; names and dates are 
 - Offline: Send becomes Queue and replies go out when back online.
 
 File: `src/pages/Replies.jsx`; sample messages in `REPLIES` (`src/data.js`).
+
+## Insights (§6.9) — bottom nav → Insights
+
+- Period switch 7 / 30 / 90 days and a "Sample data" tag.
+- KPI tiles: Followers, Reach, Engagement, Posts, each with a delta (arrow + sign, not colour alone).
+- Reach bar chart (tap or hover a bar for the number), by-platform bars, top posts with the reason they worked,
+  best time card with follower activity by hour, weekly report with **Share as image** (preview sheet).
+- IPO Nepal adds a Reels table (views, average watch time, followers gained per clip).
+- States: Loading, Offline (saved numbers), Error, empty ("Numbers come after your first posts").
+
+File: `src/pages/Insights.jsx` (sample numbers only).
