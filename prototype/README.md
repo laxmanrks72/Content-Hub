@@ -154,5 +154,6 @@ File: `src/pages/Insights.jsx` (sample numbers only).
   - Right phone, Agency plan (up to 5, sample): add and remove businesses in the **switcher** (tap the name at the top → **Manage**).
     Remove asks first (what stops, what is kept 30 days) and has Undo. **Add another business** opens the 3-step flow full screen;
     when the plan is full it shows Upgrade. Hub's list has "Add or remove businesses", which opens the same switcher.
+    The Hub list (and that button) shows only under **All businesses**; with one business picked in the switcher, Hub is just that business's settings.
 
 File: `src/pages/Hub.jsx` (sample settings only).

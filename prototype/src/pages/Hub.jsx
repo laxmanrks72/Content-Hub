@@ -53,7 +53,8 @@ const SUGGESTED = {
 export default function Hub({ lang, phase, scope, single, businesses = BUSINESSES, onManage, onToast }) {
   const tx = (en, ne) => (lang === 'en' ? en : ne)
   const t = (o) => o[lang]
-  // One-business owners only ever see their own business: no list, no "Add a new business" (that is for agencies)
+  // One-business owners only ever see their own business. In the agency account the list (and add / remove)
+  // shows only under "All businesses"; with one business picked in the switcher, Hub is that business's settings.
   const [view, setView] = useState(single ? { name: 'biz', id: 'tara' } : scope === 'all' ? { name: 'list' } : { name: 'biz', id: scope })
   const list = businesses
 
@@ -72,7 +73,7 @@ export default function Hub({ lang, phase, scope, single, businesses = BUSINESSE
 
   if (view.name === 'biz') {
     const b = bizById[view.id]
-    return <BizSettings key={b.id} lang={lang} tx={tx} t={t} biz={b} single={single} offline={phase === 'offline'} onBack={single ? null : () => setView({ name: 'list' })} onToast={onToast} />
+    return <BizSettings key={b.id} lang={lang} tx={tx} t={t} biz={b} single={single} offline={phase === 'offline'} onBack={single || scope !== 'all' ? null : () => setView({ name: 'list' })} onToast={onToast} />
   }
 
   return (
