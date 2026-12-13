@@ -5,6 +5,7 @@ import Editor from './pages/Editor.jsx'
 import SimpleMode from './pages/SimpleMode.jsx'
 import LocalShop from './pages/LocalShop.jsx'
 import Enterprise from './pages/Enterprise.jsx'
+import TemplateLibrary from './pages/TemplateLibrary.jsx'
 import { APPROVE_ITEMS } from './data.js'
 
 const EDITOR_STATES = [
@@ -42,6 +43,7 @@ export default function App() {
     ['simple', 'Simple mode · Krishi', 'Home, photo → post, पात्रो (§6.13)'],
     ['local', 'Business mode · Local shop', 'Salon, Pharmacy, Dairy (§6.14)'],
     ['enterprise', 'Enterprise', 'Overview, approval chain, urgent notice, admin (§6.15)'],
+    ['admin', 'Admin · Template library', 'Internal web tool (§6.16)'],
     ['system', 'Design system', 'Colours, type, components'],
   ]
 
@@ -64,7 +66,7 @@ export default function App() {
             ))}
           </div>
 
-          {page !== 'system' && (
+          {page !== 'system' && page !== 'admin' && (
             <>
               <p className="text-xs2 text-ink-2 leading-snug -mt-1">
                 {page === 'enterprise'
@@ -99,7 +101,7 @@ export default function App() {
       </aside>
 
       {/* ---------- Right: phones (or design system) ---------- */}
-      {page === 'system' ? <div className="flex-1 min-w-0"><DesignSystem /></div> : (
+      {page === 'system' ? <div className="flex-1 min-w-0"><DesignSystem /></div> : page === 'admin' ? <div className="flex-1 min-w-0"><TemplateLibrary /></div> : (
         <main className={`flex-1 min-w-0 h-screen overflow-x-auto ${scale > 0.55 ? 'overflow-y-hidden' : 'overflow-y-auto'} flex items-center justify-center-safe gap-10 px-6 py-4`}>
           {page === 'enterprise' ? [['overview', 'Overview', 'Branches · compliance · sentiment'], ['approvals', 'Approval chain', 'Draft → Marketing → Compliance → Head']].map(([id, title, sub]) => (
             <Phone key={id} dims={dims} scale={scale} lang={lang} title={title} sub={sub}>
