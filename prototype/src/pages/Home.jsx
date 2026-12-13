@@ -17,6 +17,7 @@ import { Market, Ideas } from './Market.jsx'
 import Replies from './Replies.jsx'
 import Insights from './Insights.jsx'
 import Hub, { AddBusiness } from './Hub.jsx'
+import Notifications, { notifsFor } from './Notifications.jsx'
 import { AGENT_ACTIVITY, APPROVE_ITEMS, BUSINESSES, DONE_ITEMS, REPLIES, T, bizById } from '../data.js'
 
 const NAVY = '#0E1726'
@@ -41,6 +42,8 @@ export default function Home({ lang, scenario, onScenario, variant = 'multi' }) 
   const [editing, setEditing] = useState(null) // { item, note } — full Review / Editor (§6.4)
   const [toast, setToast] = useState(null)
   const [nav, setNav] = useState('home')
+  const [notifOpen, setNotifOpen] = useState(false) // §6.11, from the bell
+  const [readIds, setReadIds] = useState([])
   const [used, setUsed] = useState(12) // posts made this month (sample)
   const toastTimer = useRef()
 
@@ -124,6 +127,27 @@ export default function Home({ lang, scenario, onScenario, variant = 'multi' }) 
   ]
 
   const scopeName = biz ? t(biz.name) : t(T.allBusinesses)
+  const bizIds = bizList.map((b) => b.id)
+  const newCount = phase === 'empty' ? 0 : notifsFor(selected, bizIds).filter((n) => n.unread && !readIds.includes(n.id)).length
+  const plansToast = () => showToast({ text: lang === 'en' ? 'Opens Plans & payment (eSewa · Khalti · ConnectIPS)' : 'प्लान र भुक्तानी खुल्छ (eSewa · Khalti · ConnectIPS)' })
+
+  // Notification deep links
+  const openNotif = (n) => {
+    const { to, id } = n.link
+    setNotifOpen(false)
+    if (to === 'plans') { plansToast(); return }
+    if (to === 'approve') {
+      const it = items.find((x) => x.id === id)
+      setNav('home')
+      if (it) { setTab('approve'); setPreview(it) } else {
+        setTab('done')
+        showToast({ text: lang === 'en' ? 'Already approved. It is in Done.' : 'पहिले नै स्वीकृत भयो। सकिएकोमा छ।' })
+      }
+      return
+    }
+    if (to === 'replies' || to === 'done') { setNav('home'); setTab(to); return }
+    setNav(to) // hub · calendar · insights
+  }
 
   return (
     <div className="relative h-full flex flex-col bg-bg">
@@ -152,7 +176,8 @@ export default function Home({ lang, scenario, onScenario, variant = 'multi' }) 
           </button>
         )}
         <IconButton icon={Search} label={t(T.search)} />
-        <IconButton icon={Bell} label={`${t(T.notifications)} (3 new)`} dot />
+        <IconButton icon={Bell} label={newCount ? `${t(T.notifications)} (${newCount} ${lang === 'en' ? 'new' : 'नयाँ'})` : t(T.notifications)}
+          dot={newCount > 0} aria-haspopup="dialog" aria-expanded={notifOpen} onClick={() => setNotifOpen(true)} />
       </header>
 
       {offline && (
@@ -363,6 +388,19 @@ export default function Home({ lang, scenario, onScenario, variant = 'multi' }) 
               setDone((d) => [...reels.map((r) => ({ id: 'd-' + r.id, biz: r.biz, title: r.title, state: 'approved', when: { en: `Goes out ${r.out.en}`, ne: `${r.out.ne} जान्छ` }, by: 'Rks', from: r })), ...d])
               setNav('home'); setTab('done')
               showToast({ text: lang === 'en' ? `${reels.length} Reels approved and scheduled` : `${reels.length} रिल स्वीकृत र तालिकामा राखियो` })
+            }} />
+        </div>
+      )}
+
+      {/* ---------- Notifications (full screen, §6.11) ---------- */}
+      {notifOpen && (
+        <div className="absolute inset-0 z-[44] motion-safe:animate-content-in" role="dialog" aria-modal="true" aria-label={t(T.notifications)}>
+          <Notifications lang={lang} phase={phase} scope={selected} bizIds={bizIds} readIds={readIds}
+            onRead={(ids) => setReadIds((r) => [...new Set([...r, ...ids])])}
+            onOpen={openNotif} onClose={() => setNotifOpen(false)} onRetry={retry}
+            onSettings={() => {
+              setNotifOpen(false); setNav('hub')
+              showToast({ text: lang === 'en' ? 'Notification settings are in Hub → Notifications' : 'सूचना सेटिङ हब → सूचनामा छ' })
             }} />
         </div>
       )}
