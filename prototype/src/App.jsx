@@ -6,6 +6,7 @@ import SimpleMode from './pages/SimpleMode.jsx'
 import LocalShop from './pages/LocalShop.jsx'
 import Enterprise from './pages/Enterprise.jsx'
 import TemplateLibrary from './pages/TemplateLibrary.jsx'
+import Onboarding from './pages/Onboarding.jsx'
 import { APPROVE_ITEMS } from './data.js'
 
 const EDITOR_STATES = [
@@ -31,6 +32,7 @@ export default function App() {
   const [edState, setEdState] = useState('default')
   const [simpleState, setSimpleState] = useState('default')
   const [localState, setLocalState] = useState('default')
+  const [obStep, setObStep] = useState(1)
 
   const dims = device === '390' ? { w: 390, h: 844 } : { w: 360, h: 800 }
   const fitH = useFitScale(dims.h + 24 + 52) // phone + bezel + caption fit the window height
@@ -38,6 +40,7 @@ export default function App() {
   const scale = page === 'local' ? Math.min(fitH, fitW3) : fitH
 
   const PAGES = [
+    ['onboarding', 'Onboarding', '8 screens, first post approved (§6.1)'],
     ['home', 'Home · Business mode', 'Home (§6.2), Create (§6.3), Video Studio (§6.5), Notifications (§6.11), Plans (§6.12)'],
     ['editor', 'Review / Editor', 'Review / Editor (§6.4)'],
     ['simple', 'Simple mode · Krishi', 'Home, photo → post, पात्रो (§6.13)'],
@@ -69,7 +72,9 @@ export default function App() {
           {page !== 'system' && page !== 'admin' && (
             <>
               <p className="text-xs2 text-ink-2 leading-snug -mt-1">
-                {page === 'enterprise'
+                {page === 'onboarding'
+                  ? 'Welcome → sign in (phone OTP or Google) → business type (sets the mode) → details → connect pages → brand kit → posting rhythm → ready. The last screen makes the first 3 posts; approve the first, then Go to Home. Jump to any step below.'
+                  : page === 'enterprise'
                   ? 'Sample Bank Ltd. Left: Overview (branches, compliance, sentiment). Right: approval chain. Approve as Marketing, then Send back as Compliance, make v2, approve to the end and watch the audit trail. Notices tab: urgent notice with 2-approver fast-track. Admin: roles, SSO, export.'
                   : page === 'local'
                   ? 'Same layout, different business types: each Home shows its own KPIs and posts. Enquiries: booking (salon), medical safety (pharmacy), order (dairy). Photo → post makes the finished 4:5 post; the salon photo has a person, so consent is required. Offer builder is in Home → Create.'
@@ -79,8 +84,10 @@ export default function App() {
                   ? 'Left phone: one-business plan, no switcher (more businesses = plan change, Hub → Plan). Right phone: Agency plan, add or remove businesses in the switcher (tap the name → Manage). Tap Create for Create and From video. Tap the bell for Notifications. Plan limit state → Upgrade for Plans and payment.'
                   : 'Left phone: salon photo post (person → consent tick). Right phone: IPO carousel (finance safe claims). From Home: Open → Edit in full editor.'}
               </p>
-              <Group label="State">
-                {page === 'local' || page === 'enterprise'
+              <Group label={page === 'onboarding' ? 'Step' : 'State'}>
+                {page === 'onboarding'
+                  ? [1, 2, 3, 4, 5, 6, 7, 8].map((n) => <Pill key={n} on={obStep === n} onClick={() => { setObStep(n); setRun((r) => r + 1) }}>{n}</Pill>)
+                  : page === 'local' || page === 'enterprise'
                   ? [['default', 'Default'], ['offline', 'Offline']].map(([id, l]) => <Pill key={id} on={localState === id} onClick={() => setLocalState(id)}>{l}</Pill>)
                   : page === 'simple'
                   ? SIMPLE_STATES.map(([id, l]) => <Pill key={id} on={simpleState === id} onClick={() => setSimpleState(id)} lang={id === 'empty' ? 'ne' : undefined}>{l}</Pill>)
@@ -103,7 +110,11 @@ export default function App() {
       {/* ---------- Right: phones (or design system) ---------- */}
       {page === 'system' ? <div className="flex-1 min-w-0"><DesignSystem /></div> : page === 'admin' ? <div className="flex-1 min-w-0"><TemplateLibrary /></div> : (
         <main className={`flex-1 min-w-0 h-screen overflow-x-auto ${scale > 0.55 ? 'overflow-y-hidden' : 'overflow-y-auto'} flex items-center justify-center-safe gap-10 px-6 py-4`}>
-          {page === 'enterprise' ? [['overview', 'Overview', 'Branches · compliance · sentiment'], ['approvals', 'Approval chain', 'Draft → Marketing → Compliance → Head']].map(([id, title, sub]) => (
+          {page === 'onboarding' ? (
+            <Phone dims={dims} scale={scale} lang={lang} title="Onboarding" sub="New user · Tara Beauty Salon">
+              <Onboarding key={`ob-${obStep}-${run}`} lang={lang} startStep={obStep} onFinish={() => setPage('home')} />
+            </Phone>
+          ) : page === 'enterprise' ? [['overview', 'Overview', 'Branches · compliance · sentiment'], ['approvals', 'Approval chain', 'Draft → Marketing → Compliance → Head']].map(([id, title, sub]) => (
             <Phone key={id} dims={dims} scale={scale} lang={lang} title={title} sub={sub}>
               <Enterprise key={`${id}-${localState}-${run}`} lang={lang} start={id} offline={localState === 'offline'} />
             </Phone>
