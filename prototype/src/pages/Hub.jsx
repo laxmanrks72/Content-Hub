@@ -50,7 +50,7 @@ const SUGGESTED = {
   farm: [[d('Say “organic” only if certified', 'प्रमाणित भए मात्र “अर्गानिक”'), true]],
 }
 
-export default function Hub({ lang, phase, scope, single, businesses = BUSINESSES, onManage, onToast }) {
+export default function Hub({ lang, phase, scope, single, businesses = BUSINESSES, onManage, onToast, onPlans }) {
   const tx = (en, ne) => (lang === 'en' ? en : ne)
   const t = (o) => o[lang]
   // One-business owners only ever see their own business. In the agency account the list (and add / remove)
@@ -73,7 +73,7 @@ export default function Hub({ lang, phase, scope, single, businesses = BUSINESSE
 
   if (view.name === 'biz') {
     const b = bizById[view.id]
-    return <BizSettings key={b.id} lang={lang} tx={tx} t={t} biz={b} single={single} offline={phase === 'offline'} onBack={single || scope !== 'all' ? null : () => setView({ name: 'list' })} onToast={onToast} />
+    return <BizSettings key={b.id} lang={lang} tx={tx} t={t} biz={b} single={single} offline={phase === 'offline'} onBack={single || scope !== 'all' ? null : () => setView({ name: 'list' })} onToast={onToast} onPlans={onPlans} />
   }
 
   return (
@@ -121,7 +121,7 @@ export default function Hub({ lang, phase, scope, single, businesses = BUSINESSE
 
 /* ============================ per-business settings ============================ */
 
-function BizSettings({ lang, tx, t, biz, single, offline, onBack, onToast }) {
+function BizSettings({ lang, tx, t, biz, single, offline, onBack, onToast, onPlans }) {
   const [accounts, setAccounts] = useState(ACCOUNTS[biz.id] || [['FB', null, 'none'], ['IG', null, 'none']])
   const [mode, setMode] = useState(biz.id === 'ipo' ? 'auto' : 'share')
   const [rules, setRules] = useState(RULES[biz.id] || SUGGESTED.base)
@@ -271,7 +271,7 @@ function BizSettings({ lang, tx, t, biz, single, offline, onBack, onToast }) {
         </ul>
       </Section>
 
-      <PlanCard tx={tx} lang={lang} agency={!single} single={single} onToast={onToast} />
+      <PlanCard tx={tx} lang={lang} agency={!single} single={single} onPlans={onPlans} />
 
       {/* Language */}
       <Section icon={Languages} title={tx('Post language', 'पोस्टको भाषा')}>
@@ -401,7 +401,7 @@ export function AddBusiness({ lang, offline, onCancel, onDone }) {
 
 /* ============================ pieces ============================ */
 
-function PlanCard({ tx, lang, agency, single, onToast }) {
+function PlanCard({ tx, lang, agency, single, onPlans }) {
   const num = (n) => (lang === 'en' ? n : neNum(n))
   const [more, setMore] = useState(false)
   const rows = [[tx('Posts', 'पोस्ट'), 12, 60], [tx('Video minutes', 'भिडियो मिनेट'), 18, 60], [tx('AI credits', 'AI क्रेडिट'), 140, 300]]
@@ -427,7 +427,7 @@ function PlanCard({ tx, lang, agency, single, onToast }) {
             <div className="mt-1 rounded-xl bg-neutral-soft p-3 text-xs2 flex flex-col gap-2">
               <p>{tx('Your plan covers one business, so there is no switcher. The Agency plan lets you add up to 5 businesses and switch between them at the top.', 'तपाईंको प्लानमा एउटा व्यवसाय मात्र छ, त्यसैले छान्ने सूची छैन। एजेन्सी प्लानमा ५ वटासम्म व्यवसाय थपेर माथिबाट छान्न सकिन्छ।')}</p>
               <p className="text-ink-2">{tx('Price changes from Rs. [X] to Rs. [Y] a month. Your posts and settings stay.', 'मूल्य महिनाको रु. [X] बाट रु. [Y] हुन्छ। तपाईंका पोस्ट र सेटिङ रहन्छन्।')}</p>
-              <Button size="compact" onClick={() => onToast?.({ text: tx('Plans & payment is the next screen (§6.12)', 'प्लान र भुक्तानी अर्को स्क्रिन (§६.१२)') })}>{tx('See plans', 'प्लान हेर्नुहोस्')}</Button>
+              <Button size="compact" onClick={onPlans}>{tx('See plans', 'प्लान हेर्नुहोस्')}</Button>
             </div>
           )}
         </div>

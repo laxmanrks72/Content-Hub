@@ -18,6 +18,7 @@ import Replies from './Replies.jsx'
 import Insights from './Insights.jsx'
 import Hub, { AddBusiness } from './Hub.jsx'
 import Notifications, { notifsFor } from './Notifications.jsx'
+import Plans, { LimitSheet, PLANS } from './Plans.jsx'
 import { AGENT_ACTIVITY, APPROVE_ITEMS, BUSINESSES, DONE_ITEMS, REPLIES, T, bizById } from '../data.js'
 
 const NAVY = '#0E1726'
@@ -44,6 +45,9 @@ export default function Home({ lang, scenario, onScenario, variant = 'multi' }) 
   const [nav, setNav] = useState('home')
   const [notifOpen, setNotifOpen] = useState(false) // §6.11, from the bell
   const [readIds, setReadIds] = useState([])
+  const [plans, setPlans] = useState(null) // §6.12: null | 'plans' | 'packs' | 'pack-posts'
+  const [limitOpen, setLimitOpen] = useState(false)
+  const [planId, setPlanId] = useState(single ? 'basic' : 'agency')
   const [used, setUsed] = useState(12) // posts made this month (sample)
   const toastTimer = useRef()
 
@@ -129,7 +133,7 @@ export default function Home({ lang, scenario, onScenario, variant = 'multi' }) 
   const scopeName = biz ? t(biz.name) : t(T.allBusinesses)
   const bizIds = bizList.map((b) => b.id)
   const newCount = phase === 'empty' ? 0 : notifsFor(selected, bizIds).filter((n) => n.unread && !readIds.includes(n.id)).length
-  const plansToast = () => showToast({ text: lang === 'en' ? 'Opens Plans & payment (eSewa · Khalti · ConnectIPS)' : 'प्लान र भुक्तानी खुल्छ (eSewa · Khalti · ConnectIPS)' })
+  const plansToast = () => setPlans('plans')
 
   // Notification deep links
   const openNotif = (n) => {
@@ -190,13 +194,13 @@ export default function Home({ lang, scenario, onScenario, variant = 'multi' }) 
       {/* ---------- Scroll area ---------- */}
       <main key={`${selected}-${nav}`} className="flex-1 overflow-y-auto no-scrollbar px-4 pt-4 pb-6 flex flex-col gap-4 motion-safe:animate-content-in">
         {nav === 'create' ? (
-          <Create lang={lang} phase={phase} scope={selected} used={used} onRetry={retry} onSend={sendToQueue} onToast={showToast} onVideo={setStudio} />
+          <Create lang={lang} phase={phase} scope={selected} used={used} onPlans={() => setPlans('plans')} onRetry={retry} onSend={sendToQueue} onToast={showToast} onVideo={setStudio} />
         ) : nav === 'calendar' ? (
           <Calendar lang={lang} phase={phase} scope={selected} doneIds={done.map((d) => d.from?.id).filter(Boolean)} onRetry={retry}
             onOpen={(p) => setEditing({ item: { ...p, due: p.time }, note: false })} onCreate={() => setNav('create')} onToast={showToast}
             onIdeas={() => setNav('ideas')} onMarket={() => setNav('market')} />
         ) : nav === 'hub' ? (
-          <Hub lang={lang} phase={phase} scope={selected} single={single} businesses={bizList} onManage={() => { setManage(true); setSwitcher(true) }} onToast={showToast} />
+          <Hub lang={lang} phase={phase} scope={selected} single={single} businesses={bizList} onPlans={() => setPlans('plans')} onManage={() => { setManage(true); setSwitcher(true) }} onToast={showToast} />
         ) : nav === 'insights' ? (
           <Insights lang={lang} phase={phase} scope={selected} />
         ) : nav === 'market' && selected === 'ipo' ? (
@@ -222,8 +226,8 @@ export default function Home({ lang, scenario, onScenario, variant = 'multi' }) 
                   <p className="font-semibold text-warn text-body">{t(T.limitTitle)}</p>
                   <p className="text-sm2 text-[#6B4300] mt-0.5">{t(T.limitSub)}</p>
                   <div className="flex gap-2 mt-3">
-                    <Button size="compact" onClick={() => showToast({ text: lang === 'en' ? 'Opens Plans & payment (eSewa · Khalti · ConnectIPS)' : 'प्लान र भुक्तानी खुल्छ (eSewa · Khalti · ConnectIPS)' })}>{t(T.upgrade)}</Button>
-                    <Button size="compact" variant="secondary" onClick={() => onScenario('default')}>{t(T.buyPack)}</Button>
+                    <Button size="compact" onClick={() => setLimitOpen(true)}>{t(T.upgrade)}</Button>
+                    <Button size="compact" variant="secondary" onClick={() => setPlans('pack-posts')}>{t(T.buyPack)}</Button>
                   </div>
                 </div>
               </div>
@@ -401,6 +405,24 @@ export default function Home({ lang, scenario, onScenario, variant = 'multi' }) 
             onSettings={() => {
               setNotifOpen(false); setNav('hub')
               showToast({ text: lang === 'en' ? 'Notification settings are in Hub → Notifications' : 'सूचना सेटिङ हब → सूचनामा छ' })
+            }} />
+        </div>
+      )}
+
+      {/* ---------- Limit reached sheet + Plans and payment (§6.12) ---------- */}
+      <Sheet open={limitOpen} onClose={() => setLimitOpen(false)} title={t(T.limitTitle)}>
+        <LimitSheet lang={lang} onUpgrade={() => { setLimitOpen(false); setPlans('plans') }} onPack={() => { setLimitOpen(false); setPlans('pack-posts') }} />
+      </Sheet>
+      {plans && (
+        <div className="absolute inset-0 z-[46] motion-safe:animate-content-in" role="dialog" aria-modal="true" aria-label={lang === 'en' ? 'Plans and payment' : 'प्लान र भुक्तानी'}>
+          <Plans key={plans} lang={lang} current={planId} offline={offline} start={plans} onClose={() => setPlans(null)} onToast={showToast}
+            onPaid={(o) => {
+              setPlans(null)
+              if (o.kind === 'plan') setPlanId(o.id)
+              if (phase === 'limit') setPhase('default')
+              showToast({ text: o.kind === 'plan'
+                ? (lang === 'en' ? `${PLANS.find((p) => p.id === o.id).name.en} plan is on. Drafts are running again.` : `${PLANS.find((p) => p.id === o.id).name.ne} प्लान चालु। ड्राफ्ट फेरि चल्दै।`)
+                : (lang === 'en' ? `${o.name.en} added` : `${o.name.ne} थपियो`) })
             }} />
         </div>
       )}

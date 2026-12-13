@@ -104,7 +104,7 @@ const VALIDITY = [
 
 const short = (s, n = 26) => (s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s)
 
-export default function Create({ lang, phase, scope, used, onRetry, onSend, onToast, onVideo }) {
+export default function Create({ lang, phase, scope, used, onRetry, onSend, onToast, onVideo, onPlans }) {
   const t = (o) => o[lang]
   const [forBiz, setForBiz] = useState(scope === 'all' ? BUSINESSES[0].id : scope)
   const [flow, setFlow] = useState(null)
@@ -164,7 +164,7 @@ export default function Create({ lang, phase, scope, used, onRetry, onSend, onTo
             <div className="flex-1">
               <p className="font-semibold text-warn text-sm2">{t(L.limitTitle)}</p>
               <p className="text-xs2 text-[#6B4300] mt-0.5">{t(L.limitSub)}</p>
-              <Button size="compact" className="mt-2" onClick={() => onToast({ text: lang === 'en' ? 'Opens Plans & payment (eSewa · Khalti · ConnectIPS)' : 'प्लान र भुक्तानी खुल्छ (eSewa · Khalti · ConnectIPS)' })}>{t(T.upgrade)}</Button>
+              <Button size="compact" className="mt-2" onClick={onPlans}>{t(T.upgrade)}</Button>
             </div>
           </div>
         )}

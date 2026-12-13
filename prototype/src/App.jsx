@@ -28,7 +28,7 @@ export default function App() {
   const scale = useFitScale(dims.h + 24 + 52) // phone + bezel + caption fit the window height
 
   const PAGES = [
-    ['home', 'Home · Business mode', 'Home (§6.2), Create (§6.3), Video Studio (§6.5), Notifications (§6.11)'],
+    ['home', 'Home · Business mode', 'Home (§6.2), Create (§6.3), Video Studio (§6.5), Notifications (§6.11), Plans (§6.12)'],
     ['editor', 'Review / Editor', 'Review / Editor (§6.4)'],
     ['system', 'Design system', 'Colours, type, components'],
   ]
@@ -56,7 +56,7 @@ export default function App() {
             <>
               <p className="text-xs2 text-ink-2 leading-snug -mt-1">
                 {page === 'home'
-                  ? 'Left phone: one-business plan, no switcher (more businesses = plan change, Hub → Plan). Right phone: Agency plan, add or remove businesses in the switcher (tap the name → Manage). Tap Create for Create and From video. Tap the bell for Notifications.'
+                  ? 'Left phone: one-business plan, no switcher (more businesses = plan change, Hub → Plan). Right phone: Agency plan, add or remove businesses in the switcher (tap the name → Manage). Tap Create for Create and From video. Tap the bell for Notifications. Plan limit state → Upgrade for Plans and payment.'
                   : 'Left phone: salon photo post (person → consent tick). Right phone: IPO carousel (finance safe claims). From Home: Open → Edit in full editor.'}
               </p>
               <Group label="State">
