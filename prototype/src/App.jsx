@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import DesignSystem from './pages/DesignSystem.jsx'
 import Home from './pages/Home.jsx'
 import Editor from './pages/Editor.jsx'
+import SimpleMode from './pages/SimpleMode.jsx'
 import { APPROVE_ITEMS } from './data.js'
 
 const EDITOR_STATES = [
@@ -10,6 +11,8 @@ const EDITOR_STATES = [
 ]
 // Tara photo post (person in photo → consent row) and IPO carousel (finance safe-claims)
 const EDITOR_ITEMS = [APPROVE_ITEMS.find((x) => x.id === 'a2'), APPROVE_ITEMS.find((x) => x.id === 'a1')]
+
+const SIMPLE_STATES = [['default', 'Default'], ['loading', 'Loading'], ['empty', 'सबै काम सकियो'], ['offline', 'Offline']]
 
 const SCENARIOS = [
   ['default', 'Default'], ['loading', 'Loading'], ['empty', 'सबै काम सकियो'],
@@ -23,6 +26,7 @@ export default function App() {
   const [device, setDevice] = useState('390')
   const [run, setRun] = useState(0) // remount key for "Reset"
   const [edState, setEdState] = useState('default')
+  const [simpleState, setSimpleState] = useState('default')
 
   const dims = device === '390' ? { w: 390, h: 844 } : { w: 360, h: 800 }
   const scale = useFitScale(dims.h + 24 + 52) // phone + bezel + caption fit the window height
@@ -30,6 +34,7 @@ export default function App() {
   const PAGES = [
     ['home', 'Home · Business mode', 'Home (§6.2), Create (§6.3), Video Studio (§6.5), Notifications (§6.11), Plans (§6.12)'],
     ['editor', 'Review / Editor', 'Review / Editor (§6.4)'],
+    ['simple', 'Simple mode · Krishi', 'Home, photo → post, पात्रो (§6.13)'],
     ['system', 'Design system', 'Colours, type, components'],
   ]
 
@@ -44,7 +49,7 @@ export default function App() {
         <div className="flex-1 overflow-y-auto no-scrollbar px-4 pb-5 flex flex-col gap-5">
           <div role="tablist" aria-label="Prototype page" aria-orientation="vertical" className="flex flex-col p-1 bg-neutral-soft rounded-xl gap-1">
             {PAGES.map(([id, l, sub]) => (
-              <button key={id} role="tab" type="button" aria-selected={page === id} onClick={() => setPage(id)}
+              <button key={id} role="tab" type="button" aria-selected={page === id} onClick={() => { setPage(id); if (id === 'simple') { setLang('ne'); setSimpleState('default') } }}
                 className={`min-h-11 px-3 py-1.5 rounded-[10px] text-left transition-colors ${page === id ? 'bg-surface shadow-soft text-ink' : 'text-ink-2 hover:text-ink'}`}>
                 <span className="block text-sm2 font-semibold">{l}</span>
                 <span className="block text-[11px] text-ink-2 leading-tight">{sub}</span>
@@ -55,21 +60,25 @@ export default function App() {
           {page !== 'system' && (
             <>
               <p className="text-xs2 text-ink-2 leading-snug -mt-1">
-                {page === 'home'
+                {page === 'simple'
+                  ? 'Free plan, first-time phone users. Nepali by default, bigger text and buttons, 3 tabs. Left: 390 × 844. Right: the Android 360 × 800 check. Tap the mic to speak a post.'
+                  : page === 'home'
                   ? 'Left phone: one-business plan, no switcher (more businesses = plan change, Hub → Plan). Right phone: Agency plan, add or remove businesses in the switcher (tap the name → Manage). Tap Create for Create and From video. Tap the bell for Notifications. Plan limit state → Upgrade for Plans and payment.'
                   : 'Left phone: salon photo post (person → consent tick). Right phone: IPO carousel (finance safe claims). From Home: Open → Edit in full editor.'}
               </p>
               <Group label="State">
-                {page === 'home'
+                {page === 'simple'
+                  ? SIMPLE_STATES.map(([id, l]) => <Pill key={id} on={simpleState === id} onClick={() => setSimpleState(id)} lang={id === 'empty' ? 'ne' : undefined}>{l}</Pill>)
+                  : page === 'home'
                   ? SCENARIOS.map(([id, l]) => <Pill key={id} on={scenario === id} onClick={() => setScenario(id)} lang={id === 'empty' ? 'ne' : undefined}>{l}</Pill>)
                   : EDITOR_STATES.map(([id, l]) => <Pill key={id} on={edState === id} onClick={() => setEdState(id)}>{l}</Pill>)}
               </Group>
               <Group label="Language">
                 {[['en', 'English'], ['ne', 'नेपाली']].map(([id, l]) => <Pill key={id} on={lang === id} onClick={() => setLang(id)}>{l}</Pill>)}
               </Group>
-              <Group label="Frame">
+              {page !== 'simple' && <Group label="Frame">
                 {[['390', '390 × 844'], ['360', 'Android 360']].map(([id, l]) => <Pill key={id} on={device === id} onClick={() => setDevice(id)}>{l}</Pill>)}
-              </Group>
+              </Group>}
               <button type="button" onClick={() => setRun((r) => r + 1)} className="h-10 rounded-xl border border-line bg-surface text-sm2 font-semibold hover:border-primary">Reset phones</button>
             </>
           )}
@@ -79,7 +88,11 @@ export default function App() {
       {/* ---------- Right: phones (or design system) ---------- */}
       {page === 'system' ? <div className="flex-1 min-w-0"><DesignSystem /></div> : (
         <main className={`flex-1 min-w-0 h-screen overflow-x-auto ${scale > 0.55 ? 'overflow-y-hidden' : 'overflow-y-auto'} flex items-center justify-center gap-10 px-6 py-4`}>
-          {page === 'editor' ? EDITOR_ITEMS.map((it) => (
+          {page === 'simple' ? [['390', { w: 390, h: 844 }, 'iPhone 390 × 844'], ['360', { w: 360, h: 800 }, 'Android 360 × 800']].map(([id, dm, sub]) => (
+            <Phone key={id} dims={dm} scale={scale} lang={lang} title="Hariyali Krishi Firm" sub={`Simple mode · ${sub}`}>
+              <SimpleMode key={`${id}-${simpleState}-${run}-${lang}`} lang={lang} scenario={simpleState} />
+            </Phone>
+          )) : page === 'editor' ? EDITOR_ITEMS.map((it) => (
             <Phone key={it.id} dims={dims} scale={scale} lang={lang} title={it.biz === 'tara' ? 'Salon photo post' : 'IPO carousel'} sub={it.biz === 'tara' ? 'Tara Beauty Salon · consent required' : 'IPO Nepal · no people, finance checks'}>
               <Editor key={`${it.id}-${edState}-${run}`} lang={lang} item={{ ...it, people: it.biz === 'tara' }} scenario={edState}
                 onBack={() => setPage('home')} />
