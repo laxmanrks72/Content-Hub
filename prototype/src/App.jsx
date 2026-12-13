@@ -3,6 +3,7 @@ import DesignSystem from './pages/DesignSystem.jsx'
 import Home from './pages/Home.jsx'
 import Editor from './pages/Editor.jsx'
 import SimpleMode from './pages/SimpleMode.jsx'
+import LocalShop from './pages/LocalShop.jsx'
 import { APPROVE_ITEMS } from './data.js'
 
 const EDITOR_STATES = [
@@ -27,14 +28,18 @@ export default function App() {
   const [run, setRun] = useState(0) // remount key for "Reset"
   const [edState, setEdState] = useState('default')
   const [simpleState, setSimpleState] = useState('default')
+  const [localState, setLocalState] = useState('default')
 
   const dims = device === '390' ? { w: 390, h: 844 } : { w: 360, h: 800 }
-  const scale = useFitScale(dims.h + 24 + 52) // phone + bezel + caption fit the window height
+  const fitH = useFitScale(dims.h + 24 + 52) // phone + bezel + caption fit the window height
+  const fitW3 = useFitWidth(3 * (dims.w + 24) + 2 * 40 + 48) // three phones side by side
+  const scale = page === 'local' ? Math.min(fitH, fitW3) : fitH
 
   const PAGES = [
     ['home', 'Home · Business mode', 'Home (§6.2), Create (§6.3), Video Studio (§6.5), Notifications (§6.11), Plans (§6.12)'],
     ['editor', 'Review / Editor', 'Review / Editor (§6.4)'],
     ['simple', 'Simple mode · Krishi', 'Home, photo → post, पात्रो (§6.13)'],
+    ['local', 'Business mode · Local shop', 'Salon, Pharmacy, Dairy (§6.14)'],
     ['system', 'Design system', 'Colours, type, components'],
   ]
 
@@ -60,14 +65,18 @@ export default function App() {
           {page !== 'system' && (
             <>
               <p className="text-xs2 text-ink-2 leading-snug -mt-1">
-                {page === 'simple'
+                {page === 'local'
+                  ? 'Same layout, different business types: each Home shows its own KPIs and posts. Enquiries: booking (salon), medical safety (pharmacy), order (dairy). Photo → post makes the finished 4:5 post; the salon photo has a person, so consent is required. Offer builder is in Home → Create.'
+                  : page === 'simple'
                   ? 'Free plan, first-time phone users. Nepali by default, bigger text and buttons, 3 tabs. Left: 390 × 844. Right: the Android 360 × 800 check. Tap the mic to speak a post.'
                   : page === 'home'
                   ? 'Left phone: one-business plan, no switcher (more businesses = plan change, Hub → Plan). Right phone: Agency plan, add or remove businesses in the switcher (tap the name → Manage). Tap Create for Create and From video. Tap the bell for Notifications. Plan limit state → Upgrade for Plans and payment.'
                   : 'Left phone: salon photo post (person → consent tick). Right phone: IPO carousel (finance safe claims). From Home: Open → Edit in full editor.'}
               </p>
               <Group label="State">
-                {page === 'simple'
+                {page === 'local'
+                  ? [['default', 'Default'], ['offline', 'Offline']].map(([id, l]) => <Pill key={id} on={localState === id} onClick={() => setLocalState(id)}>{l}</Pill>)
+                  : page === 'simple'
                   ? SIMPLE_STATES.map(([id, l]) => <Pill key={id} on={simpleState === id} onClick={() => setSimpleState(id)} lang={id === 'empty' ? 'ne' : undefined}>{l}</Pill>)
                   : page === 'home'
                   ? SCENARIOS.map(([id, l]) => <Pill key={id} on={scenario === id} onClick={() => setScenario(id)} lang={id === 'empty' ? 'ne' : undefined}>{l}</Pill>)
@@ -87,8 +96,12 @@ export default function App() {
 
       {/* ---------- Right: phones (or design system) ---------- */}
       {page === 'system' ? <div className="flex-1 min-w-0"><DesignSystem /></div> : (
-        <main className={`flex-1 min-w-0 h-screen overflow-x-auto ${scale > 0.55 ? 'overflow-y-hidden' : 'overflow-y-auto'} flex items-center justify-center gap-10 px-6 py-4`}>
-          {page === 'simple' ? [['390', { w: 390, h: 844 }, 'iPhone 390 × 844'], ['360', { w: 360, h: 800 }, 'Android 360 × 800']].map(([id, dm, sub]) => (
+        <main className={`flex-1 min-w-0 h-screen overflow-x-auto ${scale > 0.55 ? 'overflow-y-hidden' : 'overflow-y-auto'} flex items-center justify-center-safe gap-10 px-6 py-4`}>
+          {page === 'local' ? [['salon', 'Beauty salon', 'Tara Beauty Salon · bookings'], ['pharmacy', 'Pharmacy', 'Sample Pharmacy · medical safety'], ['dairy', 'Dairy', 'Sample Dairy · orders']].map(([id, title, sub]) => (
+            <Phone key={id} dims={dims} scale={scale} lang={lang} title={title} sub={sub}>
+              <LocalShop key={`${id}-${localState}-${run}`} lang={lang} type={id} offline={localState === 'offline'} />
+            </Phone>
+          )) : page === 'simple' ? [['390', { w: 390, h: 844 }, 'iPhone 390 × 844'], ['360', { w: 360, h: 800 }, 'Android 360 × 800']].map(([id, dm, sub]) => (
             <Phone key={id} dims={dm} scale={scale} lang={lang} title="Hariyali Krishi Firm" sub={`Simple mode · ${sub}`}>
               <SimpleMode key={`${id}-${simpleState}-${run}-${lang}`} lang={lang} scenario={simpleState} />
             </Phone>
@@ -123,6 +136,19 @@ function useFitScale(contentH) {
     window.addEventListener('resize', on)
     return () => window.removeEventListener('resize', on)
   }, [contentH]) // eslint-disable-line react-hooks/exhaustive-deps
+  return s
+}
+
+// Scale so N phones fit the width next to the 280px sidebar
+function useFitWidth(contentW) {
+  const calc = () => Math.min(1, Math.max(0.45, (window.innerWidth - 280) / contentW))
+  const [s, setS] = useState(calc)
+  useEffect(() => {
+    const on = () => setS(calc())
+    on()
+    window.addEventListener('resize', on)
+    return () => window.removeEventListener('resize', on)
+  }, [contentW]) // eslint-disable-line react-hooks/exhaustive-deps
   return s
 }
 
