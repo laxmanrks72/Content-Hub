@@ -53,6 +53,7 @@ export default function App() {
   const [simpleState, setSimpleState] = useState('default')
   const [localState, setLocalState] = useState('default')
   const [obStep, setObStep] = useState(1)
+  const [homeOpen, setHomeOpen] = useState(null) // open a screen straight away: 'plans' | 'notifs'
 
   const dims = device === '390' ? { w: 390, h: 844 } : { w: 360, h: 800 }
   const fitH = useFitScale(dims.h + 24 + 52) // phone + bezel + caption fit the window height
@@ -105,6 +106,13 @@ export default function App() {
                   : 'Left phone: salon photo post (person → consent tick). Right phone: IPO carousel (finance safe claims). From Home: Open → Edit in full editor.'}
               </p>
               <Note note={NOTES[page]} />
+              {page === 'home' && (
+                <Group label="Open a screen">
+                  <Pill on={false} onClick={() => { setScenario('default'); setHomeOpen('plans'); setRun((r) => r + 1) }}>Plans & payment (eSewa)</Pill>
+                  <Pill on={false} onClick={() => { setScenario('limit'); setHomeOpen(null); setRun((r) => r + 1) }}>Post limit reached</Pill>
+                  <Pill on={false} onClick={() => { setScenario('default'); setHomeOpen('notifs'); setRun((r) => r + 1) }}>Notifications</Pill>
+                </Group>
+              )}
               <Group label={page === 'onboarding' ? 'Step' : 'State'}>
                 {page === 'onboarding'
                   ? [1, 2, 3, 4, 5, 6, 7, 8].map((n) => <Pill key={n} on={obStep === n} onClick={() => { setObStep(n); setRun((r) => r + 1) }}>{n}</Pill>)
@@ -113,7 +121,7 @@ export default function App() {
                   : page === 'simple'
                   ? SIMPLE_STATES.map(([id, l]) => <Pill key={id} on={simpleState === id} onClick={() => setSimpleState(id)} lang={id === 'empty' ? 'ne' : undefined}>{l}</Pill>)
                   : page === 'home'
-                  ? SCENARIOS.map(([id, l]) => <Pill key={id} on={scenario === id} onClick={() => setScenario(id)} lang={id === 'empty' ? 'ne' : undefined}>{l}</Pill>)
+                  ? SCENARIOS.map(([id, l]) => <Pill key={id} on={scenario === id} onClick={() => { setScenario(id); setHomeOpen(null) }} lang={id === 'empty' ? 'ne' : undefined}>{l}</Pill>)
                   : EDITOR_STATES.map(([id, l]) => <Pill key={id} on={edState === id} onClick={() => setEdState(id)}>{l}</Pill>)}
               </Group>
               <Group label="Language">
@@ -122,7 +130,7 @@ export default function App() {
               {page !== 'simple' && <Group label="Frame">
                 {[['390', '390 × 844'], ['360', 'Android 360']].map(([id, l]) => <Pill key={id} on={device === id} onClick={() => setDevice(id)}>{l}</Pill>)}
               </Group>}
-              <button type="button" onClick={() => setRun((r) => r + 1)} className="h-10 rounded-xl border border-line bg-surface text-sm2 font-semibold hover:border-primary">Reset phones</button>
+              <button type="button" onClick={() => { setHomeOpen(null); setRun((r) => r + 1) }} className="h-10 rounded-xl border border-line bg-surface text-sm2 font-semibold hover:border-primary">Reset phones</button>
             </>
           )}
           {(page === 'system' || page === 'admin') && <Note note={NOTES[page]} />}
@@ -156,10 +164,10 @@ export default function App() {
           )) : (
             <>
               <Phone dims={dims} scale={scale} lang={lang} title="Single business" sub="One-business plan · no switcher">
-                <Home key={`s-${scenario}-${run}`} variant="single" lang={lang} scenario={scenario} onScenario={setScenario} />
+                <Home key={`s-${scenario}-${run}`} variant="single" lang={lang} scenario={scenario} onScenario={setScenario} open={homeOpen} />
               </Phone>
               <Phone dims={dims} scale={scale} lang={lang} title="Multiple businesses" sub="Agency plan · switcher to add / remove">
-                <Home key={`m-${scenario}-${run}`} variant="multi" lang={lang} scenario={scenario} onScenario={setScenario} />
+                <Home key={`m-${scenario}-${run}`} variant="multi" lang={lang} scenario={scenario} onScenario={setScenario} open={homeOpen} />
               </Phone>
             </>
           )}

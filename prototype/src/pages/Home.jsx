@@ -24,7 +24,7 @@ import { AGENT_ACTIVITY, APPROVE_ITEMS, BUSINESSES, DONE_ITEMS, REPLIES, T, bizB
 const NAVY = '#0E1726'
 const NAVY_ACCENT = '#F2C14E'
 
-export default function Home({ lang, scenario, onScenario, variant = 'multi' }) {
+export default function Home({ lang, scenario, onScenario, variant = 'multi', open = null }) {
   const single = variant === 'single'
   const t = (o) => o[lang]
   const [phase, setPhase] = useState(scenario) // default | loading | empty | offline | error | limit
@@ -43,9 +43,9 @@ export default function Home({ lang, scenario, onScenario, variant = 'multi' }) 
   const [editing, setEditing] = useState(null) // { item, note } — full Review / Editor (§6.4)
   const [toast, setToast] = useState(null)
   const [nav, setNav] = useState('home')
-  const [notifOpen, setNotifOpen] = useState(false) // §6.11, from the bell
+  const [notifOpen, setNotifOpen] = useState(open === 'notifs') // §6.11, from the bell
   const [readIds, setReadIds] = useState([])
-  const [plans, setPlans] = useState(null) // §6.12: null | 'plans' | 'packs' | 'pack-posts'
+  const [plans, setPlans] = useState(open === 'plans' ? 'plans' : null) // §6.12: null | 'plans' | 'packs' | 'pack-posts'
   const [limitOpen, setLimitOpen] = useState(false)
   const [planId, setPlanId] = useState(single ? 'basic' : 'agency')
   const [used, setUsed] = useState(12) // posts made this month (sample)
