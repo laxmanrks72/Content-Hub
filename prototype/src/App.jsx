@@ -44,6 +44,11 @@ const SCENARIOS = [
 ]
 
 export default function App() {
+  const mobile = useIsPhone()
+  return mobile ? <PhoneApp /> : <DesktopApp />
+}
+
+function DesktopApp() {
   const [page, setPage] = useState('home')
   const [lang, setLang] = useState('en')
   const [scenario, setScenario] = useState('default')
@@ -201,6 +206,64 @@ function useFitWidth(contentW) {
     return () => window.removeEventListener('resize', on)
   }, [contentW]) // eslint-disable-line react-hooks/exhaustive-deps
   return s
+}
+
+// On a real phone: no sidebar or fake frames, the app fills the screen; a slim bar picks the screen
+function useIsPhone() {
+  const q = '(max-width: 700px)'
+  const [m, setM] = useState(() => window.matchMedia(q).matches)
+  useEffect(() => {
+    const mq = window.matchMedia(q)
+    const on = () => setM(mq.matches)
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [])
+  return m
+}
+
+const PHONE_SCREENS = [
+  ['onboarding', 'Onboarding'], ['home', 'Home · All businesses'], ['home-single', 'Home · one business'],
+  ['limit', 'Post limit → Upgrade (eSewa)'], ['plans', 'Plans & payment'], ['notifs', 'Notifications'],
+  ['editor', 'Review / Editor'], ['simple', 'Simple mode · Krishi'],
+  ['salon', 'Local shop · Salon'], ['pharmacy', 'Local shop · Pharmacy'], ['dairy', 'Local shop · Dairy'],
+  ['enterprise', 'Enterprise · Overview'], ['approvals', 'Enterprise · Approval chain'],
+]
+function PhoneApp() {
+  const [lang, setLang] = useState('en')
+  const [screen, setScreen] = useState('onboarding')
+  const [n, setN] = useState(0)
+  const go = (id) => { setScreen(id); setN((x) => x + 1); if (id === 'simple') setLang('ne') }
+  const k = `${screen}-${n}-${lang}`
+  const view = {
+    onboarding: <Onboarding key={k} lang={lang} startStep={1} onFinish={() => go('home')} />,
+    home: <Home key={k} variant="multi" lang={lang} scenario="default" onScenario={() => {}} />,
+    'home-single': <Home key={k} variant="single" lang={lang} scenario="default" onScenario={() => {}} />,
+    limit: <Home key={k} variant="single" lang={lang} scenario="limit" onScenario={() => {}} />,
+    plans: <Home key={k} variant="single" lang={lang} scenario="default" onScenario={() => {}} open="plans" />,
+    notifs: <Home key={k} variant="multi" lang={lang} scenario="default" onScenario={() => {}} open="notifs" />,
+    editor: <Editor key={k} lang={lang} item={{ ...EDITOR_ITEMS[0], people: true }} scenario="default" onBack={() => go('home')} />,
+    simple: <SimpleMode key={k} lang={lang} scenario="default" />,
+    salon: <LocalShop key={k} lang={lang} type="salon" />,
+    pharmacy: <LocalShop key={k} lang={lang} type="pharmacy" />,
+    dairy: <LocalShop key={k} lang={lang} type="dairy" />,
+    enterprise: <Enterprise key={k} lang={lang} start="overview" />,
+    approvals: <Enterprise key={k} lang={lang} start="approvals" />,
+  }[screen]
+  return (
+    <div className="h-[100dvh] flex flex-col bg-bg" lang={lang}>
+      <div className="shrink-0 bg-ink text-white px-2 py-1.5 flex items-center gap-2 text-sm2">
+        <label className="sr-only" htmlFor="pp-screen">Screen</label>
+        <select id="pp-screen" value={screen} onChange={(e) => go(e.target.value)}
+          className="flex-1 min-w-0 h-9 rounded-lg bg-white/10 px-2 text-[16px] font-semibold outline-none">
+          {PHONE_SCREENS.map(([id, l]) => <option key={id} value={id} className="text-ink">{l}</option>)}
+        </select>
+        <button type="button" onClick={() => setLang(lang === 'en' ? 'ne' : 'en')} className="h-9 px-3 rounded-lg bg-white/10 font-semibold" lang={lang === 'en' ? 'ne' : 'en'}>
+          {lang === 'en' ? 'नेपाली' : 'English'}
+        </button>
+      </div>
+      <div className="flex-1 min-h-0 relative">{view}</div>
+    </div>
+  )
 }
 
 function Note({ note }) {
