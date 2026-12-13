@@ -16,6 +16,26 @@ const EDITOR_STATES = [
 // Tara photo post (person in photo → consent row) and IPO carousel (finance safe-claims)
 const EDITOR_ITEMS = [APPROVE_ITEMS.find((x) => x.id === 'a2'), APPROVE_ITEMS.find((x) => x.id === 'a1')]
 
+// §11.4: a short note per page — who it is for and why the design choices were made
+const NOTES = {
+  onboarding: ['Anyone setting up their first business, often on a phone, often first time with such an app.',
+    ['One question per screen with a progress bar, so it never feels long.', 'Phone OTP first (most people in Nepal sign in by phone); country codes for people working abroad.', 'Business type picks the mode, so a farmer and a bank never see the same app.', 'Ends with a real first post to approve: the value shows before the first day ends.']],
+  home: ['Owners of one business (left) and agencies with many (right).',
+    ['"Need you" count first: the app works on its own, the owner only approves.', 'Approve is one tap on the card; Open only when they want to check.', 'One business means no switcher at all; more businesses is a plan change.', 'Bell, Plans and limit sheet explain what is paused before asking for money.']],
+  editor: ['The person approving a post who wants to fix something before it goes out.',
+    ['Quick fixes as chips before a full text editor: most changes are small.', 'Consent tick appears only when a person is in the photo; AI never edits people.', 'Finance and health claims are checked and blocked with a plain reason.']],
+  simple: ['Farmers, small rural shops and first-time smartphone users (Free plan).',
+    ['Nepali by default, text +4px and 52–58px buttons, only 3 tabs.', 'Photo + what you sell + price is the whole form; the mic is always one tap away.', 'Free plan shares through the apps people already use: Facebook, Viber, WhatsApp.']],
+  local: ['Salons, pharmacies, dairies and other local shops (Basic plan).',
+    ['Same layout for every type, but KPIs and examples change (bookings, safe answers, orders).', 'Pharmacy never writes doses: the question goes to a person, only a safe line is sent.', 'Photo with a person needs a consent tick before the post can be made.']],
+  enterprise: ['Banks, hotels and large offices with many branch pages and strict rules.',
+    ['Locked bilingual templates so branches cannot go off-brand.', 'Every stage shows who and when; send-back makes a new version, and everything lands in the audit trail.', 'Urgent notices skip the long chain but still need 2 approvers.']],
+  admin: ['The Content Hub team (internal), on a desktop.',
+    ['Usage and first-time approval rate show which templates work.', 'Preview in 3 sizes with real sample brands before a template goes live.', 'Festival templates open and close on a schedule, so nobody posts Dashain in Chaitra.']],
+  system: ['Designers and developers building the app.',
+    ['One set of colours, type and parts across all modes; only the accent changes per business.', 'Chips always carry text, never colour alone; touch targets are 44px or more.']],
+}
+
 const SIMPLE_STATES = [['default', 'Default'], ['loading', 'Loading'], ['empty', 'सबै काम सकियो'], ['offline', 'Offline']]
 
 const SCENARIOS = [
@@ -84,6 +104,7 @@ export default function App() {
                   ? 'Left phone: one-business plan, no switcher (more businesses = plan change, Hub → Plan). Right phone: Agency plan, add or remove businesses in the switcher (tap the name → Manage). Tap Create for Create and From video. Tap the bell for Notifications. Plan limit state → Upgrade for Plans and payment.'
                   : 'Left phone: salon photo post (person → consent tick). Right phone: IPO carousel (finance safe claims). From Home: Open → Edit in full editor.'}
               </p>
+              <Note note={NOTES[page]} />
               <Group label={page === 'onboarding' ? 'Step' : 'State'}>
                 {page === 'onboarding'
                   ? [1, 2, 3, 4, 5, 6, 7, 8].map((n) => <Pill key={n} on={obStep === n} onClick={() => { setObStep(n); setRun((r) => r + 1) }}>{n}</Pill>)
@@ -104,6 +125,7 @@ export default function App() {
               <button type="button" onClick={() => setRun((r) => r + 1)} className="h-10 rounded-xl border border-line bg-surface text-sm2 font-semibold hover:border-primary">Reset phones</button>
             </>
           )}
+          {(page === 'system' || page === 'admin') && <Note note={NOTES[page]} />}
         </div>
       </aside>
 
@@ -171,6 +193,17 @@ function useFitWidth(contentW) {
     return () => window.removeEventListener('resize', on)
   }, [contentW]) // eslint-disable-line react-hooks/exhaustive-deps
   return s
+}
+
+function Note({ note }) {
+  if (!note) return null
+  return (
+    <details className="rounded-xl border border-line bg-bg px-3 py-2 text-xs2 group">
+      <summary className="cursor-pointer font-semibold text-ink min-h-8 flex items-center">Design note</summary>
+      <p className="mt-1"><b>For:</b> {note[0]}</p>
+      <ul className="mt-1.5 flex flex-col gap-1 list-disc pl-4 text-ink-2">{note[1].map((x) => <li key={x}>{x}</li>)}</ul>
+    </details>
+  )
 }
 
 function Group({ label, children }) {
