@@ -1,6 +1,6 @@
 // Business mode — Create (spec §6.3): hub of content creation
-// Working flows: From a line · By voice · From photo · Offer builder · From an idea.
-// Template / Carousel / Story / Repurpose open as "next step" toasts for now.
+// Flows: From a line · By voice · From photo · Offer builder · From an idea
+// · From a template · Carousel · Story · Repurpose (the last four in CreateMore.jsx).
 import { useEffect, useId, useRef, useState } from 'react'
 import {
   Camera, Type, Mic, Lightbulb, LayoutTemplate, BadgePercent, GalleryHorizontal, Smartphone, Repeat2,
@@ -9,6 +9,7 @@ import {
 } from 'lucide-react'
 import { Avatar, Button, Card, Chip, Icon, PostThumb, Sheet, SheetRow, Skeleton } from '../components/ui.jsx'
 import { BUSINESSES, T, bizById } from '../data.js'
+import { TemplatePicker, CarouselBuilder, StoryMaker, Repurpose } from './CreateMore.jsx'
 
 const LIMIT = 30
 const PLATFORMS = ['FB', 'IG', 'TT', 'Viber']
@@ -116,11 +117,6 @@ export default function Create({ lang, phase, scope, used, onRetry, onSend, onTo
   const offline = phase === 'offline'
 
   const open = (id) => {
-    if (['template', 'carousel', 'story', 'repurpose'].includes(id)) {
-      const tile = TILES_MORE.find((x) => x.id === id)
-      onToast({ text: lang === 'en' ? `${tile.label.en} is the next step of this prototype` : `${tile.label.ne} अर्को चरणमा बन्छ` })
-      return
-    }
     setPrefill('')
     setFlow(id)
   }
@@ -255,6 +251,10 @@ const FLOW_TITLES = {
   photo: { en: 'From photo', ne: 'फोटोबाट पोस्ट' },
   offer: { en: 'Offer builder', ne: 'अफर बनाउने' },
   idea: { en: 'From an idea', ne: 'Idea बाट' },
+  template: { en: 'From a template', ne: 'Template बाट' },
+  carousel: { en: 'Carousel', ne: 'क्यारोसेल' },
+  story: { en: 'Story', ne: 'स्टोरी' },
+  repurpose: { en: 'Repurpose old post', ne: 'पुरानो पोस्टबाट' },
 }
 
 function FlowSheet({ flow, setFlow, prefill, setPrefill, lang, biz, blocked, offline, onSend, onToast }) {
@@ -309,6 +309,11 @@ function FlowSheet({ flow, setFlow, prefill, setPrefill, lang, biz, blocked, off
           {flow === 'photo' && <PhotoInput lang={lang} biz={biz} blocked={blocked} onMake={make} />}
           {flow === 'offer' && <OfferBuilder lang={lang} biz={biz} blocked={blocked} offline={offline}
             onDone={(items) => { onSend(items); close() }} onOffline={() => { onToast({ text: t(L.offlineSave) }); close() }} />}
+          {['template', 'carousel', 'story', 'repurpose'].includes(flow) && (() => {
+            const More = { template: TemplatePicker, carousel: CarouselBuilder, story: StoryMaker, repurpose: Repurpose }[flow]
+            return <More lang={lang} biz={biz} blocked={blocked}
+              onDone={(items) => { if (offline) { onToast({ text: t(L.offlineSave) }); close(); return } onSend(items); close() }} />
+          })()}
           {flow === 'idea' && <IdeaList lang={lang} biz={biz} onUse={(text) => { setPrefill(text); setFlow('line') }} />}
         </div>
       )}
