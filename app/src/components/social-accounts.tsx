@@ -89,6 +89,9 @@ export function SocialAccounts({ compact = false }: { compact?: boolean }) {
         onPress: async () => {
           try {
             await disconnect(a.id)
+            // The old "connected N pages" note no longer matches the list, so drop it.
+            setNote(null)
+            if (link.connect) router.setParams({ connect: undefined, pages: undefined, instagram: undefined, reason: undefined })
             load()
           } catch (e) {
             setError(e instanceof Error ? e.message : String(e))
