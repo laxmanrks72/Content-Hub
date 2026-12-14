@@ -3,10 +3,11 @@
 // button shows "coming soon" (AI_CAPTIONS_READY). Approval queue (weeks 10–11) builds on this later.
 import { Image } from 'expo-image'
 import * as ImagePicker from 'expo-image-picker'
-import { router, useFocusEffect } from 'expo-router'
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { useCallback, useState } from 'react'
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 
+import { CreateTiles, type CreateFlow } from '@/components/create-tiles'
 import { Chip, Field } from '@/components/onboarding-ui'
 import { Button, ErrorText, Screen } from '@/components/ui'
 import { Colors, Radius, Space, Type } from '@/constants/theme'
@@ -54,6 +55,20 @@ export default function Create() {
   const [ideas, setIdeas] = useState<Caption[] | null>(null)
   const [thinking, setThinking] = useState(false)
   const [whenId, setWhenId] = useState('now')
+  // null = the tiles landing; 'photo' / 'line' = the composer.
+  const [flow, setFlow] = useState<'photo' | 'line' | null>(null)
+  // An offer made on the Offer screen comes back here as text + a photo of the card.
+  const back = useLocalSearchParams<{ offerText?: string; offerPhoto?: string }>()
+  useFocusEffect(
+    useCallback(() => {
+      if (!back.offerText && !back.offerPhoto) return
+      if (back.offerText) setText(back.offerText)
+      if (back.offerPhoto) setPhoto({ uri: back.offerPhoto, mimeType: 'image/jpeg' })
+      setFlow('photo')
+      setOutcomes(null)
+      router.setParams({ offerText: undefined, offerPhoto: undefined })
+    }, [back.offerText, back.offerPhoto]),
+  )
   const whens = whenOptions()
   const when = whens.find((w) => w.id === whenId) ?? whens[0]
 
@@ -145,6 +160,14 @@ export default function Create() {
     }
   }
 
+  const open = (f: CreateFlow) => {
+    if (f === 'offer') router.navigate('/offer')
+    else if (f === 'photo') {
+      setFlow('photo')
+      if (!photo) pickPhoto()
+    } else if (f === 'line') setFlow('line')
+  }
+
   const label = (a: SocialAccount) => (a.platform === 'instagram' ? `Instagram @${a.username ?? a.name}` : `Facebook · ${a.name}`)
 
   return (
@@ -161,7 +184,13 @@ export default function Create() {
               <Button label={tx('Go to Hub', 'Hub मा जानुहोस्')} onPress={() => router.navigate('/hub')} style={{ marginTop: Space.md }} />
             </View>
           ) : (
+            flow === null ? (
+              <CreateTiles color={business?.brand?.colors?.main ?? Colors.primary} onOpen={open} />
+            ) : (
             <>
+              <Pressable onPress={() => setFlow(null)} accessibilityRole="button" style={styles.link}>
+                <Text style={[Type.sm, { color: Colors.primary, fontWeight: '600' }]}>← {tx('All ways to create', 'बनाउने सबै तरिका')}</Text>
+              </Pressable>
               <View style={styles.card}>
                 <Field
                   id="post-text"
@@ -241,6 +270,7 @@ export default function Create() {
 
               <Button label={when.at ? tx(`Schedule: ${when.en}`, `समय तोक्नुहोस्: ${when.ne}`) : tx('Post now', 'अहिले पोस्ट गर्नुहोस्')} loading={busy} disabled={!canPost} onPress={post} />
             </>
+            )
           )}
         </ScrollView>
       </KeyboardAvoidingView>

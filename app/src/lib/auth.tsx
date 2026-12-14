@@ -9,6 +9,9 @@ export type Business = {
   name: string
   type: string
   mode: 'simple' | 'business' | 'creator' | 'enterprise'
+  phone: string | null
+  district: string | null
+  brand: { colors?: { main: string; accent: string; bg: string }; tone?: string } | null
 }
 
 type AuthCtx = {
@@ -34,7 +37,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     const { data, error } = await supabase
       .from('businesses')
-      .select('id, name, type, mode')
+      .select('id, name, type, mode, phone, district, brand')
       .order('created_at', { ascending: true })
       .limit(1)
       .maybeSingle()
