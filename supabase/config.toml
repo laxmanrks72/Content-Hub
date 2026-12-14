@@ -9,3 +9,6 @@ verify_jwt = true    # called by the signed-in app
 
 [functions.meta-callback]
 verify_jwt = false   # Facebook redirects here; the signed state proves who started it
+
+[functions.meta-publish]
+verify_jwt = true    # called by the signed-in app
