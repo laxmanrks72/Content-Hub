@@ -21,8 +21,9 @@
 Supabase मा test नम्बर `9779800000001=123456` थपेपछि एपमा `9800000001` र कोड `123456`।
 
 ## Folder
+- `src/app/index.tsx` — login अवस्था हेरेर सही स्क्रिनमा पठाउँछ
 - `src/app/(auth)/` — welcome, फोन नम्बर, OTP कोड
-- `src/app/onboarding/` — व्यवसाय प्रकार (mode तय हुन्छ)
+- `src/app/onboarding/` — व्यवसाय प्रकार, विवरण, brand kit, पोस्ट लय, तयार
 - `src/app/(tabs)/` — Home, Create, पात्रो, Hub
 - `src/lib/` — Supabase client, login (auth), भाषा (lang)
 - `src/constants/` — रङ/font (prototype बाट), व्यवसाय प्रकार

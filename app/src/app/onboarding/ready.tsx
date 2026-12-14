@@ -1,5 +1,6 @@
 // Onboarding step 5/5: summary, then save the business. Prototype: › Ready
 // (The prototype makes the first 3 AI posts here; that arrives with AI captions in weeks 6–7.)
+import { router } from 'expo-router'
 import { useState } from 'react'
 import { ScrollView, StyleSheet, Text, View } from 'react-native'
 
@@ -36,7 +37,8 @@ export default function Ready() {
       setError(tx(`Could not save. ${err.message}`, `Save भएन। ${err.message}`))
       return
     }
-    await reloadBusiness() // the root layout then opens the main tabs
+    await reloadBusiness() // the root layout then allows the main tabs
+    router.replace('/')
   }
 
   const rows: [string, string][] = [
