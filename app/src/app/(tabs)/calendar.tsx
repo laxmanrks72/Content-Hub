@@ -9,6 +9,7 @@ import { ErrorText, Screen } from '@/components/ui'
 import { Colors, Radius, Space, Type } from '@/constants/theme'
 import { useAuth } from '@/lib/auth'
 import { useLang } from '@/lib/lang'
+import { festivalsOn, nextFestival } from '@/lib/festivals'
 import { neNum } from '@/lib/phone'
 import { cancelPost, listPosts, type Post } from '@/lib/publish'
 
@@ -26,6 +27,7 @@ const STATUS: Record<Post['status'], { en: string; ne: string; dot: string; bg: 
 }
 const PLATFORM = { facebook: { label: 'FB', color: '#1877F2' }, instagram: { label: 'IG', color: '#C13584' } } as const
 
+const FEST = '#E2553A'
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate())
 const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n)
 const sameDay = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate()
@@ -38,6 +40,7 @@ export default function Calendar() {
   const today = startOfDay(new Date())
   const [weekStart, setWeekStart] = useState(addDays(today, -today.getDay()))
   const [day, setDay] = useState(today)
+  const [view, setView] = useState<'week' | 'month'>('week')
   const [posts, setPosts] = useState<Post[] | null>(null)
   const [refreshing, setRefreshing] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -67,9 +70,25 @@ export default function Calendar() {
   }
 
   const moveWeek = (n: number) => {
+    if (n === 0) {
+      setWeekStart(addDays(today, -today.getDay()))
+      setDay(today)
+      return
+    }
+    if (view === 'month') {
+      const first = new Date(day.getFullYear(), day.getMonth() + n, 1)
+      setDay(first)
+      setWeekStart(addDays(first, -first.getDay()))
+      return
+    }
     const ws = addDays(weekStart, 7 * n)
     setWeekStart(ws)
-    setDay(n === 0 ? today : ws)
+    setDay(ws)
+  }
+
+  const pickDay = (d: Date) => {
+    setDay(d)
+    setWeekStart(addDays(d, -d.getDay()))
   }
 
   const cancel = (p: Post) => {
@@ -101,7 +120,14 @@ export default function Calendar() {
   const all = posts ?? []
   const week = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i))
   const dayPosts = all.filter((p) => sameDay(postTime(p), day)).sort((a, b) => postTime(a).getTime() - postTime(b).getTime())
-  const monthName = weekStart.toLocaleDateString(lang === 'ne' ? 'ne-NP' : 'en-GB', { month: 'long', year: 'numeric' })
+  const monthFirst = new Date(day.getFullYear(), day.getMonth(), 1)
+  const gridStart = addDays(monthFirst, -monthFirst.getDay())
+  const daysInMonth = new Date(day.getFullYear(), day.getMonth() + 1, 0).getDate()
+  const cells = Math.ceil((monthFirst.getDay() + daysInMonth) / 7) * 7
+  const month = Array.from({ length: cells }, (_, i) => addDays(gridStart, i))
+  const dayFest = festivalsOn(day)
+  const soon = nextFestival(today)
+  const monthName = (view === 'month' ? monthFirst : weekStart).toLocaleDateString(lang === 'ne' ? 'ne-NP' : 'en-GB', { month: 'long', year: 'numeric' })
 
   return (
     <Screen style={{ backgroundColor: Colors.bg }}>
@@ -117,20 +143,86 @@ export default function Calendar() {
             <Text style={[Type.xs, { color: Colors.ink2 }]}>{monthName}</Text>
           </View>
           <View style={{ flexDirection: 'row', gap: 4 }}>
-            <Pressable onPress={() => moveWeek(-1)} accessibilityRole="button" accessibilityLabel={tx('Previous week', 'अघिल्लो हप्ता')} style={styles.navBtn}>
+            <Pressable onPress={() => moveWeek(-1)} accessibilityRole="button" accessibilityLabel={view === 'month' ? tx('Previous month', 'अघिल्लो महिना') : tx('Previous week', 'अघिल्लो हप्ता')} style={styles.navBtn}>
               <Text style={styles.navTxt}>‹</Text>
             </Pressable>
             <Pressable onPress={() => moveWeek(0)} accessibilityRole="button" style={[styles.navBtn, { paddingHorizontal: 10, width: undefined }]}>
               <Text style={[Type.sm, { color: Colors.primary, fontWeight: '700' }]}>{tx('Today', 'आज')}</Text>
             </Pressable>
-            <Pressable onPress={() => moveWeek(1)} accessibilityRole="button" accessibilityLabel={tx('Next week', 'अर्को हप्ता')} style={styles.navBtn}>
+            <Pressable onPress={() => moveWeek(1)} accessibilityRole="button" accessibilityLabel={view === 'month' ? tx('Next month', 'अर्को महिना') : tx('Next week', 'अर्को हप्ता')} style={styles.navBtn}>
               <Text style={styles.navTxt}>›</Text>
             </Pressable>
           </View>
         </View>
         <ErrorText>{error}</ErrorText>
 
-        {/* Week strip */}
+        <View style={styles.segmented}>
+          {(['week', 'month'] as const).map((v) => (
+            <Pressable key={v} onPress={() => setView(v)} accessibilityRole="tab" accessibilityState={{ selected: view === v }} style={[styles.seg, view === v && styles.segOn]}>
+              <Text style={[Type.sm, { fontWeight: '600', color: view === v ? Colors.ink : Colors.ink2 }]}>{v === 'week' ? tx('Week', 'हप्ता') : tx('Month', 'महिना')}</Text>
+            </Pressable>
+          ))}
+        </View>
+
+        {soon ? (
+          <Pressable onPress={() => pickDay(new Date(soon.date + 'T00:00:00'))} accessibilityRole="button" style={styles.festNudge}>
+            <Text style={{ fontSize: 18 }}>🎉</Text>
+            <Text style={[Type.sm, { color: Colors.ink, flex: 1 }]}>
+              <Text style={{ fontWeight: '700' }}>{lang === 'ne' ? soon.ne : soon.en}</Text>
+              {soon.inDays === 0 ? tx(' is today', ' आज हो') : lang === 'ne' ? ` आउन ${neNum(soon.inDays)} दिन बाँकी` : ` in ${soon.inDays} days`}
+              {tx('. Plan a post?', '। पोस्ट तयार गरौँ?')}
+            </Text>
+          </Pressable>
+        ) : null}
+
+        {view === 'month' ? (
+          <View style={[styles.card, { padding: Space.sm }]}>
+            <View style={{ flexDirection: 'row' }}>
+              {DAYS.map((d) => (
+                <Text key={d.en} style={{ flex: 1, textAlign: 'center', fontSize: 11, fontWeight: '600', color: Colors.ink2, paddingBottom: 4 }}>
+                  {d[lang]}
+                </Text>
+              ))}
+            </View>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+              {month.map((d) => {
+                const inMonth = d.getMonth() === monthFirst.getMonth()
+                const ps = all.filter((p) => sameDay(postTime(p), d))
+                const sel = sameDay(d, day)
+                const fest = festivalsOn(d).length > 0
+                return (
+                  <Pressable
+                    key={d.toISOString()}
+                    onPress={() => pickDay(d)}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: sel }}
+                    accessibilityLabel={`${d.getDate()}, ${ps.length} ${tx('posts', 'पोस्ट')}`}
+                    style={[styles.monthCell, sel && { backgroundColor: Colors.primary }, !inMonth && { opacity: 0.35 }]}>
+                    <Text style={{ fontSize: 14, fontWeight: sameDay(d, today) ? '800' : '600', color: sel ? '#fff' : sameDay(d, today) ? Colors.primary : Colors.ink }}>{num(d.getDate())}</Text>
+                    <View style={{ flexDirection: 'row', gap: 2, height: 5 }}>
+                      {ps.slice(0, 3).map((p) => (
+                        <View key={p.id} style={[styles.dotSm, { backgroundColor: sel ? '#fff' : STATUS[p.status].dot }]} />
+                      ))}
+                    </View>
+                    {fest ? <View style={[styles.festDot, sel && { borderWidth: 1, borderColor: '#fff' }]} /> : null}
+                  </Pressable>
+                )
+              })}
+            </View>
+            <View style={styles.legend}>
+              {(['published', 'scheduled', 'failed'] as const).map((k) => (
+                <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                  <View style={[styles.dot, { backgroundColor: STATUS[k].dot }]} />
+                  <Text style={{ fontSize: 11, color: Colors.ink2 }}>{STATUS[k][lang]}</Text>
+                </View>
+              ))}
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                <View style={[styles.dot, { backgroundColor: FEST }]} />
+                <Text style={{ fontSize: 11, color: Colors.ink2 }}>{tx('Festival', 'चाड')}</Text>
+              </View>
+            </View>
+          </View>
+        ) : (
         <View style={[styles.card, { padding: Space.sm }]}>
           <View style={{ flexDirection: 'row', gap: 4 }}>
             {week.map((d) => {
@@ -154,6 +246,7 @@ export default function Calendar() {
                     ))}
                   </View>
                   {isToday && !sel ? <View style={styles.todayBar} /> : null}
+                  {festivalsOn(d).length ? <View style={[styles.festDot, sel && { borderWidth: 1, borderColor: '#fff' }]} /> : null}
                 </Pressable>
               )
             })}
@@ -165,8 +258,13 @@ export default function Calendar() {
                 <Text style={{ fontSize: 11, color: Colors.ink2 }}>{STATUS[k][lang]}</Text>
               </View>
             ))}
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              <View style={[styles.dot, { backgroundColor: FEST }]} />
+              <Text style={{ fontSize: 11, color: Colors.ink2 }}>{tx('Festival', 'चाड')}</Text>
+            </View>
           </View>
         </View>
+        )}
 
         {/* Selected day */}
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -178,6 +276,23 @@ export default function Calendar() {
             {num(dayPosts.length)} {tx(dayPosts.length === 1 ? 'post' : 'posts', 'पोस्ट')}
           </Text>
         </View>
+
+        {dayFest.map((f) => (
+          <Text key={f.date + f.en} style={styles.festChip}>
+            🎉 {lang === 'ne' ? f.ne : f.en}
+          </Text>
+        ))}
+
+        {day >= today ? (
+          <View style={styles.bestTime}>
+            <Text style={{ fontSize: 15 }}>🕕</Text>
+            <Text style={[Type.sm, { color: Colors.ink, flex: 1 }]}>
+              {tx('Good time to post: ', 'पोस्ट गर्ने राम्रो समय: ')}
+              <Text style={{ fontWeight: '700' }}>{tx('6 to 8 PM', 'बेलुका ६ देखि ८')}</Text>
+            </Text>
+            <Text style={{ fontSize: 10.5, color: Colors.ink2 }}>{tx('general tip', 'सामान्य सुझाव')}</Text>
+          </View>
+        ) : null}
 
         {posts === null ? (
           <ActivityIndicator color={Colors.primary} style={{ marginTop: Space.lg }} />
@@ -237,6 +352,15 @@ const styles = StyleSheet.create({
   navTxt: { fontSize: 20, color: Colors.ink, marginTop: -2 },
   dayCell: { flex: 1, height: 74, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center', gap: 4 },
   dot: { width: 6, height: 6, borderRadius: 3 },
+  dotSm: { width: 5, height: 5, borderRadius: 2.5 },
+  festDot: { position: 'absolute', top: 5, right: 6, width: 7, height: 7, borderRadius: 4, backgroundColor: FEST },
+  monthCell: { width: `${100 / 7}%`, height: 48, borderRadius: 10, alignItems: 'center', justifyContent: 'center', gap: 3 },
+  segmented: { flexDirection: 'row', padding: 4, gap: 4, backgroundColor: Colors.neutralSoft, borderRadius: Radius.md },
+  seg: { flex: 1, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  segOn: { backgroundColor: Colors.surface, elevation: 1 },
+  festNudge: { flexDirection: 'row', alignItems: 'center', gap: Space.sm, padding: Space.md, borderRadius: Radius.lg, backgroundColor: '#FFF1EC', borderWidth: 1, borderColor: '#F7D3C7' },
+  festChip: { alignSelf: 'flex-start', fontSize: 12, fontWeight: '700', color: '#A8361D', backgroundColor: '#FFF1EC', paddingHorizontal: 10, height: 28, lineHeight: 28, borderRadius: 14, overflow: 'hidden' },
+  bestTime: { flexDirection: 'row', alignItems: 'center', gap: Space.sm, paddingHorizontal: Space.md, paddingVertical: Space.sm, borderRadius: Radius.md, backgroundColor: '#F5F7FF', borderWidth: 1, borderColor: Colors.primarySoft },
   todayBar: { position: 'absolute', bottom: 4, width: 16, height: 2, borderRadius: 1, backgroundColor: Colors.primary },
   legend: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: Space.sm, paddingHorizontal: 4 },
   postCard: { flexDirection: 'row', alignItems: 'center', gap: Space.md, padding: Space.md },

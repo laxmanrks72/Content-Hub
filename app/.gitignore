@@ -46,3 +46,7 @@ example
 .env
 .env.*
 !.env.example
+
+# Firebase service account keys (secret, upload to Expo only)
+*firebase-adminsdk*.json
+*service-account*.json
