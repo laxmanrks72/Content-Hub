@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "517243300519",
+    "project_id": "content-hub-876f0",
+    "storage_bucket": "content-hub-876f0.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:517243300519:android:6af259994b19a33b038982",
+        "android_client_info": {
+          "package_name": "com.contenthub.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDDb32orgVkiXF-8MYkX2AQ9BE1B8sVro8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
