@@ -12,6 +12,8 @@ export function PlatformPreview({ accounts, text, photo }: { accounts: SocialAcc
   const { tx } = useLang()
   const platforms = [...new Set(accounts.map((a) => a.platform))]
   const [chosen, setChosen] = useState<'facebook' | 'instagram'>('facebook')
+  // Show the photo at its own shape, as both apps do for 1:1 and 4:5.
+  const [ratio, setRatio] = useState(1)
   const show = platforms.includes(chosen) ? chosen : platforms[0]
   const acc = accounts.find((a) => a.platform === show)
   if (!acc || (!text.trim() && !photo)) return null
@@ -55,7 +57,14 @@ export function PlatformPreview({ accounts, text, photo }: { accounts: SocialAcc
           </Text>
         ) : null}
 
-        {photo ? <Image source={{ uri: photo }} style={{ width: '100%', aspectRatio: show === 'instagram' ? 4 / 5 : 1 }} contentFit="cover" /> : null}
+        {photo ? (
+          <Image
+            source={{ uri: photo }}
+            style={{ width: '100%', aspectRatio: Math.max(ratio, 0.8) }}
+            contentFit="cover"
+            onLoad={(e) => e.source.width && e.source.height && setRatio(e.source.width / e.source.height)}
+          />
+        ) : null}
 
         {show === 'facebook' ? (
           <View style={styles.fbBar}>
