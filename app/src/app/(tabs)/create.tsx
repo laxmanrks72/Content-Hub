@@ -9,6 +9,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text
 
 import { CreateTiles, type CreateFlow } from '@/components/create-tiles'
 import { Chip, Field } from '@/components/onboarding-ui'
+import { PlatformPreview } from '@/components/platform-preview'
 import { Button, ErrorText, Screen } from '@/components/ui'
 import { Colors, Radius, Space, Type } from '@/constants/theme'
 import { useAuth } from '@/lib/auth'
@@ -162,6 +163,7 @@ export default function Create() {
 
   const open = (f: CreateFlow) => {
     if (f === 'offer') router.navigate('/offer')
+    else if (f === 'template') router.navigate('/template')
     else if (f === 'photo') {
       setFlow('photo')
       if (!photo) pickPhoto()
@@ -267,6 +269,8 @@ export default function Create() {
                       : tx(`${label(o.account)}: ${o.error}`, `${label(o.account)}: पोस्ट भएन (${o.error})`)}
                 </Text>
               ))}
+
+              <PlatformPreview accounts={(accounts ?? []).filter((a) => picked.includes(a.id))} text={text} photo={photo?.uri ?? null} />
 
               <Button label={when.at ? tx(`Schedule: ${when.en}`, `समय तोक्नुहोस्: ${when.ne}`) : tx('Post now', 'अहिले पोस्ट गर्नुहोस्')} loading={busy} disabled={!canPost} onPress={post} />
             </>

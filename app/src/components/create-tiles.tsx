@@ -18,7 +18,7 @@ const QUICK: Tile[] = [
 const MORE: Tile[] = [
   { id: 'offer', icon: '🏷️', en: 'Offer builder', ne: 'अफर बनाउने', subEn: 'Dashain, Tihar, sale', subNe: 'दशैँ, तिहार, सेल' },
   { id: 'idea', icon: '💡', en: 'From an idea', ne: 'Idea बाट', subEn: 'Planner suggestions', subNe: 'प्लानरका सुझाव', soon: true },
-  { id: 'template', icon: '🖼️', en: 'From a template', ne: 'Template बाट', subEn: 'By occasion and size', subNe: 'अवसर र साइज अनुसार', soon: true },
+  { id: 'template', icon: '🖼️', en: 'From a template', ne: 'Template बाट', subEn: 'By occasion and size', subNe: 'अवसर र साइज अनुसार' },
   { id: 'carousel', icon: '🎞️', en: 'Carousel', ne: 'क्यारोसेल', subEn: 'Slide by slide', subNe: 'स्लाइड-स्लाइड', soon: true },
   { id: 'story', icon: '📱', en: 'Story', ne: 'स्टोरी', subEn: '9:16 quick formats', subNe: '९:१६ छिटो ढाँचा', soon: true },
   { id: 'repurpose', icon: '🔁', en: 'Repurpose', ne: 'पुरानो पोस्टबाट', subEn: 'New take on a top post', subNe: 'राम्रो पोस्टको नयाँ रूप', soon: true },

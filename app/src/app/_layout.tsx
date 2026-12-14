@@ -36,6 +36,7 @@ function RootStack() {
       <Stack.Protected guard={signedIn && !!business}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="offer" />
+          <Stack.Screen name="template" />
       </Stack.Protected>
     </Stack>
   )
