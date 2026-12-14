@@ -1,0 +1,11 @@
+# Minimal Supabase CLI config (used for `supabase functions deploy`).
+project_id = "content-hub"
+
+[functions.send-sms]
+verify_jwt = false   # called by Supabase Auth, signed with the hook secret
+
+[functions.meta-start]
+verify_jwt = true    # called by the signed-in app
+
+[functions.meta-callback]
+verify_jwt = false   # Facebook redirects here; the signed state proves who started it

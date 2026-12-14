@@ -1,6 +1,7 @@
-import { StyleSheet, Text, View } from 'react-native'
+import { ScrollView, StyleSheet, Text, View } from 'react-native'
 
 import { ComingSoon } from '@/components/placeholder'
+import { SocialAccounts } from '@/components/social-accounts'
 import { Button, Screen } from '@/components/ui'
 import { BUSINESS_TYPES } from '@/constants/business'
 import { Colors, Radius, Space, Type } from '@/constants/theme'
@@ -13,7 +14,8 @@ export default function Hub() {
   const type = BUSINESS_TYPES.find((b) => b.id === business?.type)
 
   return (
-    <Screen style={{ backgroundColor: Colors.bg, gap: Space.md }}>
+    <Screen style={{ backgroundColor: Colors.bg }}>
+      <ScrollView contentContainerStyle={{ gap: Space.md, paddingBottom: Space.xl }} showsVerticalScrollIndicator={false}>
       <Text style={[Type.h1, { color: Colors.ink, paddingTop: Space.lg }]}>{tx('Hub', 'हब')}</Text>
 
       <View style={styles.card}>
@@ -24,9 +26,11 @@ export default function Hub() {
         <Button variant="secondary" label={lang === 'ne' ? 'Switch to English' : 'नेपालीमा बदल्नुहोस्'} onPress={() => setLang(lang === 'ne' ? 'en' : 'ne')} />
       </View>
 
-      <ComingSoon title={tx('Social accounts and brand kit', 'सोसल खाता र brand kit')} week={tx('Coming in weeks 3–5', 'हप्ता ३–५ मा आउँछ')} />
+      <SocialAccounts />
+      <ComingSoon title={tx('Brand kit and content rules', 'Brand kit र content नियम')} week={tx('Editing comes later', 'बदल्ने सुविधा पछि आउँछ')} />
 
-      <Button variant="ghost" label={tx('Sign out', 'साइन आउट')} onPress={signOut} style={{ marginTop: 'auto' }} />
+      <Button variant="ghost" label={tx('Sign out', 'साइन आउट')} onPress={signOut} />
+      </ScrollView>
     </Screen>
   )
 }
