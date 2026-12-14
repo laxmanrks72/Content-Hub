@@ -33,3 +33,15 @@ Supabase मा test नम्बर `9779800000001=123456` थपेपछि �
 npx tsc --noEmit
 npx expo lint
 ```
+
+## फोनमा update पठाउने (EAS Update)
+
+JS मात्र बदलिएको छ भने नयाँ APK चाहिँदैन। `app/` मा:
+
+```bash
+set -a; . ./.env; set +a
+npx eas-cli update --channel preview --environment preview --platform android --message "के बदलियो"
+```
+
+`.env` load नगरी चलाए bundle मा Supabase URL जाँदैन र app बिग्रन्छ। publish पछि
+`grep -ao "https://[a-z]*\.supabase\.co" dist/_expo/static/js/android/*.hbc` ले सही URL देखाउनुपर्छ।

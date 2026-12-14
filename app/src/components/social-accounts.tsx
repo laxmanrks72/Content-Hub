@@ -1,5 +1,5 @@
 // "Connect your pages" card: list connected Facebook Pages / Instagram accounts, connect more, remove.
-import { useFocusEffect } from 'expo-router'
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { useCallback, useState } from 'react'
 import { ActivityIndicator, Alert, Image, Pressable, StyleSheet, Text, View } from 'react-native'
 
@@ -7,7 +7,7 @@ import { Button, ErrorText } from '@/components/ui'
 import { Colors, Radius, Space, Type } from '@/constants/theme'
 import { useAuth } from '@/lib/auth'
 import { useLang } from '@/lib/lang'
-import { connectMeta, disconnect, listAccounts, type SocialAccount } from '@/lib/social'
+import { connectMeta, disconnect, listAccounts, type ConnectResult, type SocialAccount } from '@/lib/social'
 
 const BRAND = { facebook: '#1877F2', instagram: '#C13584' } as const
 
@@ -35,28 +35,49 @@ export function SocialAccounts({ compact = false }: { compact?: boolean }) {
     }, [load]),
   )
 
+  // When Facebook sends people back by opening the app directly (Android), the result arrives
+  // as Hub route params (see app/meta-connected.tsx) instead of from connectMeta().
+  const link = useLocalSearchParams<{ connect?: string; pages?: string; instagram?: string; reason?: string }>()
+  const linkResult: ConnectResult | null =
+    link.connect === 'ok'
+      ? { status: 'ok', pages: Number(link.pages ?? 0), instagram: Number(link.instagram ?? 0) }
+      : link.connect === 'error'
+        ? { status: 'error', reason: link.reason || 'unknown' }
+        : null
+
+  const describe = (r: ConnectResult | null): { note: string | null; error: string | null } => {
+    if (!r || r.status === 'cancelled') return { note: null, error: null }
+    if (r.status === 'ok') {
+      return {
+        note: tx(
+          `Connected ${r.pages} Facebook Page(s) and ${r.instagram} Instagram account(s).`,
+          `${num(r.pages)} Facebook पेज र ${num(r.instagram)} Instagram खाता जोडियो।`,
+        ),
+        error: null,
+      }
+    }
+    return {
+      note: null,
+      error:
+        r.reason === 'no_pages'
+          ? tx('No Facebook Page was shared. Pick at least one Page in the Facebook window.', 'कुनै Facebook पेज छानिएन। Facebook मा कम्तीमा एउटा पेज छान्नुहोस्।')
+          : tx(`Could not connect (${r.reason}). Please try again.`, `जोड्न सकिएन (${r.reason})। फेरि प्रयास गर्नुहोस्।`),
+    }
+  }
+  const fromLink = describe(linkResult)
+
   const connect = async () => {
     if (!business) return
+    if (link.connect) router.setParams({ connect: undefined, pages: undefined, instagram: undefined, reason: undefined })
     setBusy(true)
     setError(null)
     setNote(null)
     const r = await connectMeta(business.id)
     setBusy(false)
-    if (r.status === 'ok') {
-      setNote(
-        tx(
-          `Connected ${r.pages} Facebook Page(s) and ${r.instagram} Instagram account(s).`,
-          `${num(r.pages)} Facebook पेज र ${num(r.instagram)} Instagram खाता जोडियो।`,
-        ),
-      )
-      load()
-    } else if (r.status === 'error') {
-      const why =
-        r.reason === 'no_pages'
-          ? tx('No Facebook Page was shared. Pick at least one Page in the Facebook window.', 'कुनै Facebook पेज छानिएन। Facebook मा कम्तीमा एउटा पेज छान्नुहोस्।')
-          : tx(`Could not connect (${r.reason}). Please try again.`, `जोड्न सकिएन (${r.reason})। फेरि प्रयास गर्नुहोस्।`)
-      setError(why)
-    }
+    const d = describe(r)
+    setNote(d.note)
+    setError(d.error)
+    load()
   }
 
   const remove = (a: SocialAccount) => {
@@ -114,8 +135,8 @@ export function SocialAccounts({ compact = false }: { compact?: boolean }) {
         </View>
       )}
 
-      {note ? <Text style={[Type.sm, styles.note]}>{note}</Text> : null}
-      <ErrorText>{error}</ErrorText>
+      {(note ?? fromLink.note) ? <Text style={[Type.sm, styles.note]}>{note ?? fromLink.note}</Text> : null}
+      <ErrorText>{error ?? fromLink.error}</ErrorText>
 
       <Button
         variant={accounts?.length ? 'secondary' : 'primary'}
