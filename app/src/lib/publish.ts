@@ -20,3 +20,15 @@ export async function publishNow(accountId: string, message: string, imageUrl: s
   if (error || !data) return { ok: false, error: error?.message ?? 'No answer from the server' }
   return data
 }
+
+export type Caption = { text: string; hashtags: string[] }
+export type CaptionResult = { ok: true; captions: Caption[] } | { ok: false; error: string }
+
+/** AI captions from one line and/or a photo (ai-caption function, Claude Haiku). */
+export async function generateCaptions(businessId: string, idea: string, imageUrl: string | null, lang: 'ne' | 'en'): Promise<CaptionResult> {
+  const { data, error } = await supabase.functions.invoke<CaptionResult>('ai-caption', {
+    body: { business_id: businessId, idea, image_url: imageUrl, lang },
+  })
+  if (error || !data) return { ok: false, error: error?.message ?? 'No answer from the server' }
+  return data
+}

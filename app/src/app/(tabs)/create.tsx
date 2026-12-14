@@ -11,14 +11,14 @@ import { Button, ErrorText, Screen } from '@/components/ui'
 import { Colors, Radius, Space, Type } from '@/constants/theme'
 import { useAuth } from '@/lib/auth'
 import { useLang } from '@/lib/lang'
-import { publishNow, uploadPhoto } from '@/lib/publish'
+import { generateCaptions, publishNow, uploadPhoto, type Caption } from '@/lib/publish'
 import { listAccounts, type SocialAccount } from '@/lib/social'
 
-type Photo = { uri: string; mimeType: string }
+type Photo = { uri: string; mimeType: string; url?: string }
 type Outcome = { account: SocialAccount; ok: boolean; error?: string }
 
 export default function Create() {
-  const { tx } = useLang()
+  const { tx, lang } = useLang()
   const { session, business } = useAuth()
   const [accounts, setAccounts] = useState<SocialAccount[] | null>(null)
   const [picked, setPicked] = useState<string[]>([])
@@ -27,6 +27,8 @@ export default function Create() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [outcomes, setOutcomes] = useState<Outcome[] | null>(null)
+  const [ideas, setIdeas] = useState<Caption[] | null>(null)
+  const [thinking, setThinking] = useState(false)
 
   useFocusEffect(
     useCallback(() => {
@@ -50,6 +52,43 @@ export default function Create() {
     setPhoto({ uri: a.uri, mimeType: a.mimeType === 'image/png' ? 'image/png' : 'image/jpeg' })
   }
 
+  // Upload once; the same public link is used for AI captions and for posting.
+  const photoUrl = async (): Promise<string | null> => {
+    if (!photo || !session) return null
+    if (photo.url) return photo.url
+    const url = await uploadPhoto(session.user.id, photo.uri, photo.mimeType)
+    setPhoto((p) => (p && p.uri === photo.uri ? { ...p, url } : p))
+    return url
+  }
+
+  const askAi = async () => {
+    if (!business) return
+    setThinking(true)
+    setError(null)
+    setIdeas(null)
+    try {
+      const r = await generateCaptions(business.id, text, await photoUrl(), lang)
+      if (r.ok) setIdeas(r.captions)
+      else
+        setError(
+          r.error === 'ai_key'
+            ? tx('AI is not set up yet (API key missing).', 'AI अझै सेटअप भएको छैन (API key छैन)।')
+            : r.error === 'busy'
+              ? tx('AI is busy. Try again in a minute.', 'AI व्यस्त छ। एक मिनेटपछि फेरि प्रयास गर्नुहोस्।')
+              : tx(`Could not write captions (${r.error}).`, `caption लेख्न सकिएन (${r.error})।`),
+        )
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e))
+    } finally {
+      setThinking(false)
+    }
+  }
+
+  const pickIdea = (c: Caption) => {
+    setText(c.hashtags.length ? `${c.text}\n\n${c.hashtags.join(' ')}` : c.text)
+    setIdeas(null)
+  }
+
   const chosen = (accounts ?? []).filter((a) => picked.includes(a.id))
   const needsPhoto = chosen.some((a) => a.platform === 'instagram') && !photo
   const canPost = chosen.length > 0 && (text.trim().length > 0 || !!photo) && !needsPhoto
@@ -60,7 +99,7 @@ export default function Create() {
     setError(null)
     setOutcomes(null)
     try {
-      const imageUrl = photo ? await uploadPhoto(session.user.id, photo.uri, photo.mimeType) : null
+      const imageUrl = await photoUrl()
       const results: Outcome[] = []
       for (const a of chosen) {
         const r = await publishNow(a.id, text, imageUrl)
@@ -115,7 +154,31 @@ export default function Create() {
                 ) : (
                   <Button variant="secondary" label={tx('Add a photo', 'फोटो थप्नुहोस्')} onPress={pickPhoto} style={{ marginTop: Space.md }} />
                 )}
+                <Button
+                  variant="secondary"
+                  label={tx('✨ Write captions with AI', '✨ AI ले caption लेखोस्')}
+                  loading={thinking}
+                  disabled={!text.trim() && !photo}
+                  onPress={askAi}
+                  style={{ marginTop: Space.sm }}
+                />
+                <Text style={[Type.xs, { color: Colors.ink2, marginTop: 4 }]}>
+                  {tx('Write one line or add a photo, then ask AI. Check it before posting.', 'एक लाइन लेख्नुहोस् वा फोटो थप्नुहोस्, अनि AI लाई सोध्नुहोस्। पोस्ट गर्नुअघि पढेर जाँच्नुहोस्।')}
+                </Text>
               </View>
+
+              {ideas ? (
+                <View style={styles.card}>
+                  <Text style={[Type.body, { fontWeight: '700', color: Colors.ink, marginBottom: Space.sm }]}>{tx('Pick one (you can edit it)', 'एउटा छान्नुहोस् (पछि बदल्न मिल्छ)')}</Text>
+                  {ideas.map((c, i) => (
+                    <Pressable key={i} onPress={() => pickIdea(c)} accessibilityRole="button" style={styles.idea}>
+                      <Text style={[Type.body, { color: Colors.ink }]}>{c.text}</Text>
+                      {c.hashtags.length ? <Text style={[Type.sm, { color: Colors.primary, marginTop: 4 }]}>{c.hashtags.join(' ')}</Text> : null}
+                    </Pressable>
+                  ))}
+                </View>
+              ) : null}
+
 
               <View style={styles.card}>
                 <Text style={[Type.body, { fontWeight: '700', color: Colors.ink, marginBottom: Space.sm }]}>{tx('Post to', 'कहाँ पोस्ट गर्ने')}</Text>
@@ -149,6 +212,7 @@ const styles = StyleSheet.create({
   card: { backgroundColor: Colors.surface, borderRadius: Radius.lg, padding: Space.lg, borderWidth: 1, borderColor: Colors.line },
   photo: { width: '100%', aspectRatio: 1, borderRadius: Radius.md, backgroundColor: Colors.neutralSoft },
   link: { minHeight: 44, justifyContent: 'center' },
+  idea: { borderWidth: 1, borderColor: Colors.line, borderRadius: Radius.md, padding: Space.md, marginBottom: Space.sm },
   ok: { color: Colors.success, backgroundColor: Colors.successSoft, padding: Space.md, borderRadius: Radius.sm },
   fail: { color: Colors.danger, backgroundColor: Colors.dangerSoft, padding: Space.md, borderRadius: Radius.sm },
 })

@@ -12,3 +12,6 @@ verify_jwt = false   # Facebook redirects here; the signed state proves who star
 
 [functions.meta-publish]
 verify_jwt = true    # called by the signed-in app
+
+[functions.ai-caption]
+verify_jwt = true    # called by the signed-in app
