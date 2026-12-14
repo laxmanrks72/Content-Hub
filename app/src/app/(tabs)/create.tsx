@@ -1,5 +1,6 @@
-// Create: write a post, add a photo, pick where it goes, post now.
-// AI captions (weeks 6–7) and scheduling/approval (weeks 10–12) build on this screen later.
+// Create: write a post, add a photo, pick where it goes, post now or at a set time.
+// AI captions need the ANTHROPIC_API_KEY secret and the ai-caption function; until then the
+// button shows "coming soon" (AI_CAPTIONS_READY). Approval queue (weeks 10–11) builds on this later.
 import { Image } from 'expo-image'
 import * as ImagePicker from 'expo-image-picker'
 import { router, useFocusEffect } from 'expo-router'
@@ -14,8 +15,31 @@ import { useLang } from '@/lib/lang'
 import { generateCaptions, publishNow, uploadPhoto, type Caption } from '@/lib/publish'
 import { listAccounts, type SocialAccount } from '@/lib/social'
 
+/** Flip to true once ANTHROPIC_API_KEY is set and ai-caption is deployed (ships as an update). */
+const AI_CAPTIONS_READY = false
+
 type Photo = { uri: string; mimeType: string; url?: string }
-type Outcome = { account: SocialAccount; ok: boolean; error?: string }
+
+// Simple time choices instead of a date picker (no new native module, works for Simple mode too).
+type When = { id: string; at: Date | null; en: string; ne: string }
+function whenOptions(now = new Date()): When[] {
+  const at = (days: number, hour: number) => {
+    const d = new Date(now)
+    d.setDate(d.getDate() + days)
+    d.setHours(hour, 0, 0, 0)
+    return d
+  }
+  const opts: When[] = [
+    { id: 'now', at: null, en: 'Now', ne: 'अहिले' },
+    { id: 't-18', at: at(0, 18), en: 'Today 6 PM', ne: 'आज बेलुका ६ बजे' },
+    { id: 'n-9', at: at(1, 9), en: 'Tomorrow 9 AM', ne: 'भोलि बिहान ९ बजे' },
+    { id: 'n-18', at: at(1, 18), en: 'Tomorrow 6 PM', ne: 'भोलि बेलुका ६ बजे' },
+    { id: 'p-9', at: at(2, 9), en: 'Day after 9 AM', ne: 'पर्सि बिहान ९ बजे' },
+  ]
+  // Drop times that are already (almost) past.
+  return opts.filter((o) => !o.at || o.at.getTime() - now.getTime() > 10 * 60 * 1000)
+}
+type Outcome = { account: SocialAccount; ok: boolean; scheduled?: boolean; error?: string }
 
 export default function Create() {
   const { tx, lang } = useLang()
@@ -29,6 +53,9 @@ export default function Create() {
   const [outcomes, setOutcomes] = useState<Outcome[] | null>(null)
   const [ideas, setIdeas] = useState<Caption[] | null>(null)
   const [thinking, setThinking] = useState(false)
+  const [whenId, setWhenId] = useState('now')
+  const whens = whenOptions()
+  const when = whens.find((w) => w.id === whenId) ?? whens[0]
 
   useFocusEffect(
     useCallback(() => {
@@ -102,13 +129,14 @@ export default function Create() {
       const imageUrl = await photoUrl()
       const results: Outcome[] = []
       for (const a of chosen) {
-        const r = await publishNow(a.id, text, imageUrl)
-        results.push(r.ok ? { account: a, ok: true } : { account: a, ok: false, error: r.error })
+        const r = await publishNow(a.id, text, imageUrl, when.at)
+        results.push(r.ok ? { account: a, ok: true, scheduled: !!r.scheduled } : { account: a, ok: false, error: r.error })
       }
       setOutcomes(results)
       if (results.every((r) => r.ok)) {
         setText('')
         setPhoto(null)
+        setWhenId('now')
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
@@ -156,9 +184,9 @@ export default function Create() {
                 )}
                 <Button
                   variant="secondary"
-                  label={tx('✨ Write captions with AI', '✨ AI ले caption लेखोस्')}
+                  label={AI_CAPTIONS_READY ? tx('✨ Write captions with AI', '✨ AI ले caption लेखोस्') : tx('✨ AI captions: coming soon', '✨ AI caption: छिट्टै आउँदैछ')}
                   loading={thinking}
-                  disabled={!text.trim() && !photo}
+                  disabled={!AI_CAPTIONS_READY || (!text.trim() && !photo)}
                   onPress={askAi}
                   style={{ marginTop: Space.sm }}
                 />
@@ -179,7 +207,6 @@ export default function Create() {
                 </View>
               ) : null}
 
-
               <View style={styles.card}>
                 <Text style={[Type.body, { fontWeight: '700', color: Colors.ink, marginBottom: Space.sm }]}>{tx('Post to', 'कहाँ पोस्ट गर्ने')}</Text>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Space.sm }}>
@@ -192,14 +219,27 @@ export default function Create() {
                 ) : null}
               </View>
 
+              <View style={styles.card}>
+                <Text style={[Type.body, { fontWeight: '700', color: Colors.ink, marginBottom: Space.sm }]}>{tx('When', 'कहिले')}</Text>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Space.sm }}>
+                  {whens.map((w) => (
+                    <Chip key={w.id} label={tx(w.en, w.ne)} on={when.id === w.id} onPress={() => setWhenId(w.id)} />
+                  ))}
+                </View>
+              </View>
+
               <ErrorText>{error}</ErrorText>
               {outcomes?.map((o) => (
                 <Text key={o.account.id} style={[Type.sm, o.ok ? styles.ok : styles.fail]} accessibilityLiveRegion="polite">
-                  {o.ok ? tx(`Posted to ${label(o.account)} ✓`, `${label(o.account)} मा पोस्ट भयो ✓`) : tx(`${label(o.account)}: ${o.error}`, `${label(o.account)}: पोस्ट भएन (${o.error})`)}
+                  {o.ok && o.scheduled
+                    ? tx(`Scheduled for ${label(o.account)} ✓ (see Calendar)`, `${label(o.account)} का लागि समय तोकियो ✓ (पात्रोमा हेर्नुहोस्)`)
+                    : o.ok
+                      ? tx(`Posted to ${label(o.account)} ✓`, `${label(o.account)} मा पोस्ट भयो ✓`)
+                      : tx(`${label(o.account)}: ${o.error}`, `${label(o.account)}: पोस्ट भएन (${o.error})`)}
                 </Text>
               ))}
 
-              <Button label={tx('Post now', 'अहिले पोस्ट गर्नुहोस्')} loading={busy} disabled={!canPost} onPress={post} />
+              <Button label={when.at ? tx(`Schedule: ${when.en}`, `समय तोक्नुहोस्: ${when.ne}`) : tx('Post now', 'अहिले पोस्ट गर्नुहोस्')} loading={busy} disabled={!canPost} onPress={post} />
             </>
           )}
         </ScrollView>

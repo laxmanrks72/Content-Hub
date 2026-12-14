@@ -15,3 +15,6 @@ verify_jwt = true    # called by the signed-in app
 
 [functions.ai-caption]
 verify_jwt = true    # called by the signed-in app
+
+[functions.publish-due]
+verify_jwt = false   # called by pg_cron; only ever sends posts that are already due

@@ -2,7 +2,7 @@
 // because Instagram fetches it from a URL), then asks the meta-publish function to post.
 import { supabase } from './supabase'
 
-export type PublishResult = { ok: true; post_id: string } | { ok: false; error: string }
+export type PublishResult = { ok: true; post_id?: string; scheduled?: boolean } | { ok: false; error: string }
 
 export async function uploadPhoto(userId: string, uri: string, mimeType = 'image/jpeg'): Promise<string> {
   const ext = mimeType === 'image/png' ? 'png' : 'jpg'
@@ -13,9 +13,10 @@ export async function uploadPhoto(userId: string, uri: string, mimeType = 'image
   return supabase.storage.from('post-media').getPublicUrl(path).data.publicUrl
 }
 
-export async function publishNow(accountId: string, message: string, imageUrl: string | null): Promise<PublishResult> {
+/** Posts now, or saves it for later when scheduledFor is given (publish-due sends it). */
+export async function publishNow(accountId: string, message: string, imageUrl: string | null, scheduledFor?: Date | null): Promise<PublishResult> {
   const { data, error } = await supabase.functions.invoke<PublishResult>('meta-publish', {
-    body: { account_id: accountId, message, image_url: imageUrl },
+    body: { account_id: accountId, message, image_url: imageUrl, scheduled_for: scheduledFor ? scheduledFor.toISOString() : null },
   })
   if (error || !data) return { ok: false, error: error?.message ?? 'No answer from the server' }
   return data
@@ -31,4 +32,33 @@ export async function generateCaptions(businessId: string, idea: string, imageUr
   })
   if (error || !data) return { ok: false, error: error?.message ?? 'No answer from the server' }
   return data
+}
+
+export type Post = {
+  id: string
+  platform: 'facebook' | 'instagram'
+  message: string
+  image_url: string | null
+  status: 'scheduled' | 'publishing' | 'published' | 'failed'
+  scheduled_for: string | null
+  published_at: string | null
+  created_at: string
+  error: string | null
+}
+
+export async function listPosts(businessId: string): Promise<Post[]> {
+  const { data, error } = await supabase
+    .from('posts')
+    .select('id, platform, message, image_url, status, scheduled_for, published_at, created_at, error')
+    .eq('business_id', businessId)
+    .order('created_at', { ascending: false })
+    .limit(100)
+  if (error) throw error
+  return (data ?? []) as Post[]
+}
+
+/** Cancel a post that has not gone out yet. */
+export async function cancelPost(id: string) {
+  const { error } = await supabase.from('posts').delete().eq('id', id).eq('status', 'scheduled')
+  if (error) throw error
 }
