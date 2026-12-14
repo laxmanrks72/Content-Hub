@@ -1,0 +1,37 @@
+# Supabase setup (एकपटक मात्र)
+
+Supabase ले database, login र storage दिन्छ। निःशुल्क tier मै सुरु गर्ने।
+
+## १. Project बनाउने
+1. https://supabase.com मा sign up (GitHub बाट सजिलो)।
+2. **New project** → नाम `content-hub`, region **Mumbai (ap-south-1)** (नेपालको नजिक), बलियो database password (आफूसँग सुरक्षित राख्ने)।
+3. **Project Settings → API Keys** बाट दुईटा कुरा copy गर्ने:
+   - Project URL (`https://xxxx.supabase.co`)
+   - **Publishable key** (`sb_publishable_...`) — यो एपमा राख्न सुरक्षित छ
+   - ⚠️ `service_role` / secret key कहिल्यै एपमा वा GitHub मा नराख्ने।
+
+## २. Database schema
+**SQL Editor → New query** मा `migrations/20261214000000_init.sql` को सबै text paste गरेर **Run**।
+
+## ३. फोन login (OTP)
+**Authentication → Sign In / Providers → Phone** खोल्ने र Enable गर्ने।
+
+### Test नम्बर (SMS खर्च बिना, अहिले नै)
+Phone provider भित्र **Test phone numbers and OTPs** मा थप्ने, जस्तै:
+`9779800000001=123456`
+अब एपमा `9800000001` हालेर `123456` कोडले login हुन्छ। SMS जाँदैन, पैसा लाग्दैन।
+
+### साँचो SMS (Sparrow SMS token पाएपछि)
+1. **Edge Functions → Deploy a new function → Via editor**, नाम `send-sms`,
+   `functions/send-sms/index.ts` को code paste गर्ने। **Verify JWT: OFF** गर्ने।
+2. **Authentication → Hooks → Send SMS hook → HTTPS**, URL:
+   `https://<project-ref>.supabase.co/functions/v1/send-sms`
+   त्यहाँ **Generate secret** थिच्ने र secret copy गर्ने।
+3. **Edge Functions → Secrets** मा थप्ने:
+   - `SEND_SMS_HOOK_SECRET` = माथिको secret (`v1,whsec_...`)
+   - `SPARROW_TOKEN` = Sparrow ले दिएको token
+   - `SPARROW_FROM` = Sparrow ले स्वीकृत गरेको sender नाम
+
+## ४. एपमा key राख्ने
+`app/.env.example` लाई `app/.env` नाममा copy गरेर URL र publishable key भर्ने।
+`.env` GitHub मा जाँदैन।

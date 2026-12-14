@@ -1,0 +1,34 @@
+# Content Hub — मोबाइल एप (Expo)
+
+साँचो एप यहाँ छ। `../prototype/` चाहिँ UI को नमुना मात्र हो।
+योजना: [`../docs/mvp-plan.md`](../docs/mvp-plan.md) · Database: [`../supabase/README.md`](../supabase/README.md)
+
+## पहिलो पटक चलाउने
+1. Node.js 20+ चाहिन्छ।
+2. यो folder मा:
+   ```
+   npm install
+   ```
+3. `.env.example` लाई `.env` नाममा copy गरेर Supabase URL र publishable key भर्ने।
+4. चलाउने:
+   ```
+   npx expo start
+   ```
+5. फोनमा Play Store बाट **Expo Go** हालेर terminal मा देखिएको QR code scan गर्ने।
+   (फोन र कम्प्युटर एउटै Wi-Fi मा हुनुपर्छ।)
+
+## Login जाँच्ने (SMS खर्च बिना)
+Supabase मा test नम्बर `9779800000001=123456` थपेपछि एपमा `9800000001` र कोड `123456`।
+
+## Folder
+- `src/app/(auth)/` — welcome, फोन नम्बर, OTP कोड
+- `src/app/onboarding/` — व्यवसाय प्रकार (mode तय हुन्छ)
+- `src/app/(tabs)/` — Home, Create, पात्रो, Hub
+- `src/lib/` — Supabase client, login (auth), भाषा (lang)
+- `src/constants/` — रङ/font (prototype बाट), व्यवसाय प्रकार
+
+## जाँच
+```
+npx tsc --noEmit
+npx expo lint
+```
