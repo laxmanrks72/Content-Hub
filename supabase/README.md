@@ -39,3 +39,16 @@ Phone provider भित्र **Test phone numbers and OTPs** मा थप्�
 ## ४. एपमा key राख्ने
 `app/.env.example` लाई `app/.env` नाममा copy गरेर URL र publishable key भर्ने।
 `.env` GitHub मा जाँदैन।
+
+## ५. Facebook + Instagram जोड्ने (हप्ता ४–५)
+1. Meta developers मा app "Content Hub" (use cases: *Manage everything on your Page* र
+   *Manage messaging & content on Instagram → API setup with Facebook login*)।
+2. Meta app → **Facebook Login → Settings → Valid OAuth Redirect URIs** मा:
+   `https://zirvojnukcpytxuvgvby.supabase.co/functions/v1/meta-callback`
+3. Supabase Edge Functions Secrets: `META_APP_ID`, `META_APP_SECRET`, `TOKEN_ENCRYPTION_KEY`
+   (३२ random bytes, base64 — token encrypt गर्न र login को state sign गर्न)।
+4. SQL Editor मा `migrations/20261214030000_social_accounts.sql` Run।
+5. Functions deploy (यो कम्प्युटरबाट, `npx supabase login` पछि):
+   ```
+   npx supabase functions deploy meta-start meta-callback --project-ref zirvojnukcpytxuvgvby
+   ```
