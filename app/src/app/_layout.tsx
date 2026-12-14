@@ -2,7 +2,8 @@
 //   not signed in        → (auth): welcome, phone number, OTP code
 //   signed in, no business → onboarding
 //   signed in + business → (tabs): Home, Create, पात्रो, Hub
-import { Stack } from 'expo-router'
+import * as Notifications from 'expo-notifications'
+import { router, Stack } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'
 import { useEffect } from 'react'
@@ -10,6 +11,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context'
 
 import { AuthProvider, useAuth } from '@/lib/auth'
 import { LangProvider } from '@/lib/lang'
+import { registerPush } from '@/lib/push'
 
 SplashScreen.preventAutoHideAsync()
 
@@ -19,6 +21,19 @@ function RootStack() {
   useEffect(() => {
     if (!loading) SplashScreen.hideAsync()
   }, [loading])
+
+  // Once someone is in with a business, ask for notifications and save this phone's token.
+  const userId = session?.user.id
+  const ready = !!business
+  useEffect(() => {
+    if (userId && ready) registerPush(userId)
+  }, [userId, ready])
+
+  // Tapping a "posted" or "failed" notification opens the calendar.
+  useEffect(() => {
+    const sub = Notifications.addNotificationResponseReceivedListener(() => router.navigate('/calendar'))
+    return () => sub.remove()
+  }, [])
 
   if (loading) return null
 
@@ -36,7 +51,7 @@ function RootStack() {
       <Stack.Protected guard={signedIn && !!business}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="offer" />
-          <Stack.Screen name="template" />
+        <Stack.Screen name="template" />
       </Stack.Protected>
     </Stack>
   )

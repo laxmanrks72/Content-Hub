@@ -6,6 +6,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2'
 
 import { env, serviceKey } from '../_shared/meta.ts'
 import { sendPostRow } from '../_shared/publish.ts'
+import { notifyOwner } from '../_shared/push.ts'
 
 const BATCH = 20
 
@@ -32,12 +33,20 @@ Deno.serve(async () => {
       .update({ status: 'publishing' })
       .eq('id', id)
       .eq('status', 'scheduled')
-      .select('id, account_id, message, image_url')
+      .select('id, owner_id, platform, account_id, message, image_url, attempts')
       .maybeSingle()
     if (!claimed) continue
-    const r = await sendPostRow(admin, claimed)
-    if (r.ok) sent++
-    else failed++
+    const r = await sendPostRow(admin, claimed, { retry: true })
+    const where = claimed.platform === 'instagram' ? 'Instagram' : 'Facebook'
+    const preview = (claimed.message || '').slice(0, 80)
+    if (r.ok) {
+      sent++
+      await notifyOwner(admin, claimed.owner_id, `✅ ${where} मा पोस्ट भयो`, preview, { post_id: claimed.id })
+    } else {
+      failed++
+      // Only tell the owner once it has really given up.
+      if (!r.retrying) await notifyOwner(admin, claimed.owner_id, `⚠️ ${where} मा पोस्ट हुन सकेन`, 'App खोलेर फेरि पोस्ट गर्नुहोस्।', { post_id: claimed.id })
+    }
   }
   return new Response(JSON.stringify({ ok: true, sent, failed }), { headers: { 'Content-Type': 'application/json' } })
 })

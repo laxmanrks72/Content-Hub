@@ -60,11 +60,17 @@ export async function sendToNetwork(acc: Account, text: string, image: string | 
 
 export const ACCOUNT_COLUMNS = 'id, business_id, owner_id, platform, external_id, page_id, token_encrypted, status'
 
-/** Sends a posts row that is already marked 'publishing', then records the result. */
+const MAX_ATTEMPTS = 3
+const RETRY_AFTER_MIN = 10
+
+/** Sends a posts row that is already marked 'publishing', then records the result.
+ *  With retry (scheduled posts), a failure goes back in the queue 10 minutes later,
+ *  up to 3 tries in all, unless the account is gone (that will not fix itself). */
 export async function sendPostRow(
   admin: SupabaseClient,
-  post: { id: string; account_id: string | null; message: string; image_url: string | null },
-): Promise<{ ok: true; post_id: string } | { ok: false; error: string }> {
+  post: { id: string; account_id: string | null; message: string; image_url: string | null; attempts?: number },
+  opts: { retry?: boolean } = {},
+): Promise<{ ok: true; post_id: string } | { ok: false; error: string; retrying: boolean }> {
   try {
     if (!post.account_id) throw new Error('The account was removed')
     const { data: acc, error } = await admin.from('social_accounts').select(ACCOUNT_COLUMNS).eq('id', post.account_id).single()
@@ -74,7 +80,14 @@ export async function sendPostRow(
     return { ok: true, post_id: postId }
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e)
-    await admin.from('posts').update({ status: 'failed', error: msg.slice(0, 500) }).eq('id', post.id)
-    return { ok: false, error: msg }
+    const attempts = (post.attempts ?? 0) + 1
+    const retrying = !!opts.retry && attempts < MAX_ATTEMPTS && !/account was removed/i.test(msg)
+    if (retrying) {
+      const next = new Date(Date.now() + RETRY_AFTER_MIN * 60_000).toISOString()
+      await admin.from('posts').update({ status: 'scheduled', scheduled_for: next, attempts, error: msg.slice(0, 500) }).eq('id', post.id)
+    } else {
+      await admin.from('posts').update({ status: 'failed', attempts, error: msg.slice(0, 500) }).eq('id', post.id)
+    }
+    return { ok: false, error: msg, retrying }
   }
 }
