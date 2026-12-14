@@ -49,6 +49,12 @@
         "projectId": "85ef7e9a-e051-4628-9c07-d3a0be51be11"
       }
     },
-    "owner": "rkslaxman72"
+    "owner": "rkslaxman72",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/85ef7e9a-e051-4628-9c07-d3a0be51be11"
+    }
   }
 }
