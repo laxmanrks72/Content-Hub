@@ -11,7 +11,11 @@ Supabase ले database, login र storage दिन्छ। निःशु�
    - ⚠️ `service_role` / secret key कहिल्यै एपमा वा GitHub मा नराख्ने।
 
 ## २. Database schema
-**SQL Editor → New query** मा `migrations/20261214000000_init.sql` को सबै text paste गरेर **Run**।
+**SQL Editor → New query** मा `migrations/` folder का हरेक `.sql` file क्रमैसँग (नाम अनुसार, पुरानोबाट नयाँ) paste गरेर **Run**:
+1. `20261214000000_init.sql`
+2. `20261214010000_grants.sql`
+
+नयाँ migration file आएपछि त्यो मात्र Run गर्ने।
 
 ## ३. फोन login (OTP)
 **Authentication → Sign In / Providers → Phone** खोल्ने र Enable गर्ने।

@@ -52,7 +52,7 @@ Video (ffmpeg) जस्तो भारी काम आएपछि मात�
 - [x] Supabase database को पहिलो schema (profiles, businesses) + सुरक्षा नियम (RLS)
 - [x] फोन OTP login को code (Supabase Auth + Sparrow SMS hook)
 - [x] Welcome → फोन नम्बर → OTP → व्यवसाय प्रकार → Home
-- [ ] **Rks:** Supabase project बनाउने, key हाल्ने, test नम्बरले login जाँच्ने
+- [x] **Rks:** Supabase project बनाउने, key हाल्ने, test नम्बरले login जाँच्ने (१४ डिसेम्बर)
 - [ ] **Rks:** फोनमा Expo Go बाट एप चलाएर हेर्ने
 
 ### हप्ता ३ — Onboarding पूरा

@@ -18,6 +18,7 @@ export default function Hub() {
 
       <View style={styles.card}>
         <Row label={tx('Phone', 'फोन')} value={session?.user.phone ? `+${session.user.phone}` : '—'} />
+        <Row label={tx('Business', 'व्यवसाय')} value={business?.name || '—'} />
         <Row label={tx('Business type', 'व्यवसायको प्रकार')} value={type ? type.label[lang] : '—'} />
         <Row label={tx('Language', 'भाषा')} value={lang === 'ne' ? 'नेपाली' : 'English'} />
         <Button variant="secondary" label={lang === 'ne' ? 'Switch to English' : 'नेपालीमा बदल्नुहोस्'} onPress={() => setLang(lang === 'ne' ? 'en' : 'ne')} />

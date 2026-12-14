@@ -1,40 +1,26 @@
-// Onboarding step 3: business type (sets the mode). Saves the first business row.
-// Steps 4–8 (details, connect, brand kit, rhythm, ready) come in week 3.
-import { useState } from 'react'
+// Onboarding step 1/5: business type (sets the mode). Prototype: Onboarding.jsx › BusinessType
+import { router } from 'expo-router'
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 
-import { Button, ErrorText, Footer, Screen, Title } from '@/components/ui'
-import { Colors, Radius, Space, Type } from '@/constants/theme'
+import { StepBar } from '@/components/onboarding-ui'
+import { Button, Footer, Screen, Title } from '@/components/ui'
 import { BUSINESS_TYPES, MODES } from '@/constants/business'
+import { Colors, Radius, Space, Type } from '@/constants/theme'
 import { useAuth } from '@/lib/auth'
 import { useLang } from '@/lib/lang'
-import { supabase } from '@/lib/supabase'
+import { useOnboarding } from '@/lib/onboarding'
 
 export default function BusinessType() {
   const { lang, tx } = useLang()
-  const { reloadBusiness, signOut } = useAuth()
-  const [type, setType] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { signOut } = useAuth()
+  const { draft, set } = useOnboarding()
 
-  const sel = BUSINESS_TYPES.find((b) => b.id === type)
+  const sel = BUSINESS_TYPES.find((b) => b.id === draft.type)
   const mode = sel ? MODES[sel.mode] : null
-
-  const save = async () => {
-    if (!sel) return
-    setBusy(true)
-    setError(null)
-    const { error: err } = await supabase.from('businesses').insert({ type: sel.id, mode: sel.mode })
-    if (err) {
-      setBusy(false)
-      setError(tx(`Could not save. ${err.message}`, `Save भएन। ${err.message}`))
-      return
-    }
-    await reloadBusiness() // root layout then shows the main tabs
-  }
 
   return (
     <Screen>
+      <StepBar step={1} canGoBack={false} />
       <ScrollView contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false}>
         <Title sub={tx('This sets how the app looks for you. You can change it later.', 'यसले एप कस्तो देखिने तय गर्छ। पछि बदल्न सकिन्छ।')}>
           {tx('What kind of business?', 'कस्तो व्यवसाय हो?')}
@@ -42,13 +28,13 @@ export default function BusinessType() {
 
         <View style={styles.grid} accessibilityRole="radiogroup" accessibilityLabel={tx('Business type', 'व्यवसायको प्रकार')}>
           {BUSINESS_TYPES.map((b) => {
-            const on = type === b.id
+            const on = draft.type === b.id
             return (
               <Pressable
                 key={b.id}
                 accessibilityRole="radio"
                 accessibilityState={{ checked: on }}
-                onPress={() => setType(b.id)}
+                onPress={() => set({ type: b.id })}
                 style={[styles.tile, on && styles.tileOn]}>
                 <Text style={{ fontSize: 24 }}>{b.emoji}</Text>
                 <Text style={[styles.tileText, on && { color: Colors.primary }]}>{b.label[lang]}</Text>
@@ -65,10 +51,9 @@ export default function BusinessType() {
             </Text>
           </View>
         )}
-        <ErrorText>{error}</ErrorText>
 
         <Footer>
-          <Button label={tx('Continue', 'अगाडि बढ्नुहोस्')} disabled={!type} loading={busy} onPress={save} />
+          <Button label={tx('Continue', 'अगाडि बढ्नुहोस्')} disabled={!draft.type} onPress={() => router.push('/onboarding/details')} />
           <Button variant="ghost" label={tx('Sign out', 'साइन आउट')} onPress={signOut} />
         </Footer>
       </ScrollView>
