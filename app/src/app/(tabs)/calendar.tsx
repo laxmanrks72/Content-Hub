@@ -5,9 +5,11 @@ import { router, useFocusEffect } from 'expo-router'
 import { useCallback, useState } from 'react'
 import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 
+import { HeadLink } from '@/components/kit'
 import { ErrorText, Screen } from '@/components/ui'
 import { Colors, Radius, Space, Type } from '@/constants/theme'
 import { useAuth } from '@/lib/auth'
+import { useDemo } from '@/lib/demo'
 import { useLang } from '@/lib/lang'
 import { festivalsOn, nextFestival } from '@/lib/festivals'
 import { neNum } from '@/lib/phone'
@@ -36,6 +38,7 @@ const postTime = (p: Post) => new Date(p.status === 'scheduled' ? (p.scheduled_f
 
 export default function Calendar() {
   const { tx, lang } = useLang()
+  const hasIpo = useDemo().bizList.some((b) => b.id === 'ipo')
   const { business } = useAuth()
   const today = startOfDay(new Date())
   const [weekStart, setWeekStart] = useState(addDays(today, -today.getDay()))
@@ -153,6 +156,10 @@ export default function Calendar() {
               <Text style={styles.navTxt}>›</Text>
             </Pressable>
           </View>
+        </View>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <HeadLink icon="mc:lightbulb-outline" label={tx('Ideas', 'आइडिया')} onPress={() => router.push('/ideas')} />
+          {hasIpo ? <HeadLink icon="trending-up" label={tx('Market', 'बजार')} onPress={() => router.push('/market')} /> : null}
         </View>
         <ErrorText>{error}</ErrorText>
 

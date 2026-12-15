@@ -1,6 +1,6 @@
 // Create: write a post, add a photo, pick where it goes, post now or at a set time.
 // AI captions need the ANTHROPIC_API_KEY secret and the ai-caption function; until then the
-// button shows "coming soon" (AI_CAPTIONS_READY). Approval queue (weeks 10–11) builds on this later.
+// button writes SAMPLE captions (lib/demo-data sampleCaptions) so the flow can be tried (AI_CAPTIONS_READY). Approval queue (weeks 10–11) builds on this later.
 import { Image } from 'expo-image'
 import * as ImagePicker from 'expo-image-picker'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
@@ -13,6 +13,7 @@ import { PlatformPreview } from '@/components/platform-preview'
 import { Button, ErrorText, Screen } from '@/components/ui'
 import { Colors, Radius, Space, Type } from '@/constants/theme'
 import { useAuth } from '@/lib/auth'
+import { sampleCaptions } from '@/lib/demo-data'
 import { useLang } from '@/lib/lang'
 import { generateCaptions, publishNow, uploadPhoto, type Caption } from '@/lib/publish'
 import { listAccounts, type SocialAccount } from '@/lib/social'
@@ -55,6 +56,7 @@ export default function Create() {
   const [outcomes, setOutcomes] = useState<Outcome[] | null>(null)
   const [ideas, setIdeas] = useState<Caption[] | null>(null)
   const [thinking, setThinking] = useState(false)
+  const [sample, setSample] = useState(false)
   const [whenId, setWhenId] = useState('now')
   // null = the tiles landing; 'photo' / 'line' = the composer.
   const [flow, setFlow] = useState<'photo' | 'line' | null>(null)
@@ -109,9 +111,22 @@ export default function Create() {
     setThinking(true)
     setError(null)
     setIdeas(null)
+    setSample(false)
+    const fallback = () => {
+      setIdeas(sampleCaptions(text, business.name, lang))
+      setSample(true)
+    }
+    if (!AI_CAPTIONS_READY) {
+      setTimeout(() => {
+        fallback()
+        setThinking(false)
+      }, 900)
+      return
+    }
     try {
       const r = await generateCaptions(business.id, text, await photoUrl(), lang)
       if (r.ok) setIdeas(r.captions)
+      else if (r.error === 'ai_key') fallback()
       else
         setError(
           r.error === 'ai_key'
@@ -168,6 +183,8 @@ export default function Create() {
       setFlow('photo')
       if (!photo) pickPhoto()
     } else if (f === 'line') setFlow('line')
+    else if (f === 'idea') router.navigate('/ideas')
+    else router.navigate({ pathname: '/studio/[kind]', params: { kind: f } })
   }
 
   const label = (a: SocialAccount) => (a.platform === 'instagram' ? `Instagram @${a.username ?? a.name}` : `Facebook · ${a.name}`)
@@ -215,9 +232,9 @@ export default function Create() {
                 )}
                 <Button
                   variant="secondary"
-                  label={AI_CAPTIONS_READY ? tx('✨ Write captions with AI', '✨ AI ले caption लेखोस्') : tx('✨ AI captions: coming soon', '✨ AI caption: छिट्टै आउँदैछ')}
+                  label={tx('✨ Write captions with AI', '✨ AI ले caption लेखोस्')}
                   loading={thinking}
-                  disabled={!AI_CAPTIONS_READY || (!text.trim() && !photo)}
+                  disabled={!text.trim() && !photo}
                   onPress={askAi}
                   style={{ marginTop: Space.sm }}
                 />
@@ -229,6 +246,11 @@ export default function Create() {
               {ideas ? (
                 <View style={styles.card}>
                   <Text style={[Type.body, { fontWeight: '700', color: Colors.ink, marginBottom: Space.sm }]}>{tx('Pick one (you can edit it)', 'एउटा छान्नुहोस् (पछि बदल्न मिल्छ)')}</Text>
+                  {sample ? (
+                    <Text style={[Type.xs, { color: Colors.warn, backgroundColor: Colors.warnSoft, padding: 8, borderRadius: 8, marginBottom: Space.sm }]}>
+                      {tx('Sample captions: real AI starts once the AI key is added.', 'नमुना caption: AI key राखेपछि साँच्चैको AI चल्छ।')}
+                    </Text>
+                  ) : null}
                   {ideas.map((c, i) => (
                     <Pressable key={i} onPress={() => pickIdea(c)} accessibilityRole="button" style={styles.idea}>
                       <Text style={[Type.body, { color: Colors.ink }]}>{c.text}</Text>

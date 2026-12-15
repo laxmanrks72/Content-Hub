@@ -58,6 +58,9 @@ function RootStack() {
         <Stack.Screen name="plans" />
         <Stack.Screen name="review/[id]" />
         <Stack.Screen name="add-business" />
+        <Stack.Screen name="market" />
+        <Stack.Screen name="ideas" />
+        <Stack.Screen name="studio/[kind]" />
       </Stack.Protected>
     </Stack>
   )

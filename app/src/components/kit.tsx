@@ -357,6 +357,26 @@ export function IconTile({ name, bg = Colors.primarySoft, fg = Colors.primary, s
   )
 }
 
+/** Small outlined link button for page headers (Calendar, Market, Ideas). */
+export function HeadLink({ icon, label, onPress }: { icon: string; label: string; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" style={{ height: 40, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: Colors.line, backgroundColor: Colors.surface, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+      <Icon name={icon} size={16} color={Colors.primary} />
+      <Text style={{ fontSize: 13, fontWeight: '700', color: Colors.ink }}>{label}</Text>
+    </Pressable>
+  )
+}
+
+/** Soft warning line (offline etc.). */
+export function Note({ icon, text }: { icon: string; text: string }) {
+  return (
+    <View style={{ borderRadius: 12, backgroundColor: Colors.warnSoft, paddingHorizontal: 12, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+      <Icon name={icon} size={16} color={Colors.warn} />
+      <Text style={[Type.xs, { flex: 1, color: Colors.warn }]}>{text}</Text>
+    </View>
+  )
+}
+
 export const s = StyleSheet.create({
   iconBtn: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   dot: { position: 'absolute', top: 10, right: 10, width: 10, height: 10, borderRadius: 5, backgroundColor: Colors.danger, borderWidth: 2, borderColor: Colors.surface },
