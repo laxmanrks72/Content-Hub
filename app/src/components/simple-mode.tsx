@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import { MandiPrices, OrderBook } from '@/components/farmer-extras'
+import { MandiPrices, OrderBook, SellCard } from '@/components/farmer-extras'
 import { Icon, IconBtn, SampleChip, Sheet, useT } from '@/components/kit'
 import { Colors } from '@/constants/theme'
 import { useDemo } from '@/lib/demo'
@@ -155,6 +155,7 @@ export function SimpleMode() {
               </View>
               <Text style={{ flex: 1, color: '#fff', fontSize: 21, fontWeight: '800' }}>{tx('Take a photo and make a post', 'फोटो खिचेर पोस्ट बनाउनुहोस्')}</Text>
             </Pressable>
+            <SellCard onShare={(n) => say(n === 'Facebook' ? tx('Posted on your Facebook Page (sample)', 'फेसबुक पेजमा पोस्ट भयो (नमुना)') : tx(`${n} opened with the photo and message. Pick a group and press Send. (sample)`, `फोटो र सन्देशसहित ${n} खुल्यो। समूह छानेर Send थिच्नुहोस्। (नमुना)`))} />
             <MandiPrices onPost={() => say(tx('Price post is ready in Make post (sample).', 'भाउ पोस्ट तयार भयो (नमुना)।'))} />
 
             <Text style={{ fontSize: 23, fontWeight: '900', color: Colors.ink }}>{tx('Today’s post', 'आजको पोस्ट')}</Text>
