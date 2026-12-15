@@ -1,5 +1,5 @@
-// Simple mode (farmer) extras, in big text: today's market price (Kalimati style) with a
-// one-tap "today's price" post (#1), and an order book filled by speaking (#2). SAMPLE prices.
+// Simple mode (farmer) extras, in big text: crop picker, today's market price for the farmer's own
+// crops, order book filled by speaking, sell card, and share / save buttons. SAMPLE prices.
 import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 
@@ -9,32 +9,91 @@ import { Colors } from '@/constants/theme'
 const GREEN = '#2E6B3A'
 const card = { borderRadius: 18, borderWidth: 1, borderColor: Colors.line, backgroundColor: Colors.surface } as const
 
-const PRICES: [string, string, number, number][] = [
-  ['Tomato', 'गोलभेडा', 60, 5], ['Cauliflower', 'काउली', 45, -3], ['Potato', 'आलु', 38, 0], ['Mustard greens', 'रायोको साग', 30, 2],
+/** Crops a farmer can pick at the start, with SAMPLE Kalimati-style prices (Rs. per unit, change since yesterday). */
+export const CROPS: { id: string; emoji: string; en: string; ne: string; price: number; unit: [string, string]; ch: number }[] = [
+  { id: 'tomato', emoji: '🍅', en: 'Tomato', ne: 'गोलभेडा', price: 60, unit: ['kg', 'केजी'], ch: 5 },
+  { id: 'cauli', emoji: '🥦', en: 'Cauliflower', ne: 'काउली', price: 45, unit: ['kg', 'केजी'], ch: -3 },
+  { id: 'potato', emoji: '🥔', en: 'Potato', ne: 'आलु', price: 38, unit: ['kg', 'केजी'], ch: 0 },
+  { id: 'onion', emoji: '🧅', en: 'Onion', ne: 'प्याज', price: 70, unit: ['kg', 'केजी'], ch: 4 },
+  { id: 'greens', emoji: '🥬', en: 'Mustard greens', ne: 'रायोको साग', price: 30, unit: ['kg', 'केजी'], ch: 2 },
+  { id: 'chilli', emoji: '🌶️', en: 'Green chilli', ne: 'हरियो खुर्सानी', price: 90, unit: ['kg', 'केजी'], ch: -10 },
+  { id: 'cucumber', emoji: '🥒', en: 'Cucumber', ne: 'काँक्रो', price: 50, unit: ['kg', 'केजी'], ch: 0 },
+  { id: 'carrot', emoji: '🥕', en: 'Carrot', ne: 'गाजर', price: 55, unit: ['kg', 'केजी'], ch: 3 },
+  { id: 'maize', emoji: '🌽', en: 'Maize', ne: 'मकै', price: 40, unit: ['kg', 'केजी'], ch: 1 },
+  { id: 'banana', emoji: '🍌', en: 'Banana', ne: 'केरा', price: 120, unit: ['dozen', 'दर्जन'], ch: 0 },
+  { id: 'milk', emoji: '🥛', en: 'Milk', ne: 'दूध', price: 110, unit: ['litre', 'लिटर'], ch: 0 },
+  { id: 'egg', emoji: '🥚', en: 'Eggs', ne: 'अण्डा', price: 450, unit: ['crate', 'क्रेट'], ch: -15 },
 ]
 
-export function MandiPrices({ onPost }: { onPost: (text: string) => void }) {
+/** First-time setup: "What do you grow?" with big pictures, no typing. */
+export function CropPicker({ start, onDone }: { start: string[]; onDone: (ids: string[]) => void }) {
+  const { tx } = useT()
+  const [pick, setPick] = useState(start)
+  return (
+    <View style={{ gap: 14 }}>
+      <Text style={{ fontSize: 28, fontWeight: '900', color: Colors.ink }}>{tx('What do you grow?', 'तपाईं के के उत्पादन गर्नुहुन्छ?')}</Text>
+      <Text style={{ fontSize: 17, color: Colors.ink2 }}>{tx('Tap the pictures. You can change this later.', 'चित्र थिच्नुहोस्। पछि बदल्न मिल्छ।')}</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+        {CROPS.map((c) => {
+          const on = pick.includes(c.id)
+          return (
+            <Pressable key={c.id} onPress={() => setPick((p) => (on ? p.filter((x) => x !== c.id) : [...p, c.id]))} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={tx(c.en, c.ne)}
+              style={{ width: '31%', aspectRatio: 0.9, borderRadius: 18, borderWidth: 3, borderColor: on ? GREEN : Colors.line, backgroundColor: on ? Colors.successSoft : Colors.surface, alignItems: 'center', justifyContent: 'center', gap: 4 }}>
+              <Text style={{ fontSize: 40 }}>{c.emoji}</Text>
+              <Text style={{ fontSize: 15, fontWeight: '800', color: Colors.ink, textAlign: 'center' }} numberOfLines={2}>{tx(c.en, c.ne)}</Text>
+              {on ? <View style={{ position: 'absolute', top: 6, right: 6 }}><Icon name="check-circle" size={22} color={GREEN} /></View> : null}
+            </Pressable>
+          )
+        })}
+      </View>
+      <Pressable onPress={() => onDone(pick)} disabled={!pick.length} accessibilityRole="button"
+        style={{ height: 62, borderRadius: 16, backgroundColor: GREEN, opacity: pick.length ? 1 : 0.45, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
+        <Icon name="check" size={26} color="#fff" />
+        <Text style={{ fontSize: 21, fontWeight: '800', color: '#fff' }}>{tx('Done', 'भयो')}</Text>
+      </Pressable>
+    </View>
+  )
+}
+
+/** Today's market price, only for the crops this farmer grows. */
+export function MandiPrices({ crops, onChange }: { crops: string[]; onChange: () => void }) {
   const { tx, num } = useT()
-  const [made, setMade] = useState(false)
   return (
     <View style={[card, { padding: 16, gap: 10 }]}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Icon name="mc:scale-balance" size={24} color={GREEN} />
         <Text style={{ flex: 1, fontSize: 23, fontWeight: '900', color: Colors.ink }}>{tx('Market price today', 'आजको बजार भाउ')}</Text>
       </View>
-      <Text style={{ fontSize: 15, color: Colors.ink2 }}>{tx('Kalimati, per kg (sample)', 'कालीमाटी, प्रति केजी (नमुना)')}</Text>
-      {PRICES.map(([en, ne, p, ch]) => (
-        <View key={en} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, borderTopWidth: 1, borderColor: Colors.line, paddingTop: 10 }}>
-          <Text style={{ flex: 1, fontSize: 20, fontWeight: '700', color: Colors.ink }}>{tx(en, ne)}</Text>
-          <Text style={{ fontSize: 22, fontWeight: '900', color: Colors.ink }}>{tx(`Rs. ${p}`, `रु. ${num(p)}`)}</Text>
-          <Text style={{ width: 52, textAlign: 'right', fontSize: 16, fontWeight: '800', color: ch > 0 ? Colors.success : ch < 0 ? Colors.danger : Colors.ink2 }}>{ch > 0 ? '▲' : ch < 0 ? '▼' : '='}{ch ? num(Math.abs(ch)) : ''}</Text>
+      <Text style={{ fontSize: 15, color: Colors.ink2 }}>{tx('Kalimati (sample)', 'कालीमाटी (नमुना)')}</Text>
+      {CROPS.filter((c) => crops.includes(c.id)).map((c) => (
+        <View key={c.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, borderTopWidth: 1, borderColor: Colors.line, paddingTop: 10 }}>
+          <Text style={{ fontSize: 26 }}>{c.emoji}</Text>
+          <Text style={{ flex: 1, fontSize: 20, fontWeight: '700', color: Colors.ink }}>{tx(c.en, c.ne)}</Text>
+          <Text style={{ fontSize: 20, fontWeight: '900', color: Colors.ink }}>{tx(`Rs. ${c.price}/${c.unit[0]}`, `रु. ${num(c.price)}/${c.unit[1]}`)}</Text>
+          <Text style={{ width: 44, textAlign: 'right', fontSize: 16, fontWeight: '800', color: c.ch > 0 ? Colors.success : c.ch < 0 ? Colors.danger : Colors.ink2 }}>{c.ch > 0 ? '▲' : c.ch < 0 ? '▼' : '='}{c.ch ? num(Math.abs(c.ch)) : ''}</Text>
         </View>
       ))}
-      <Pressable onPress={() => { setMade(true); onPost(tx('Fresh tomato today, Rs. 55/kg. Cheaper than market!', 'आज ताजा गोलभेडा, रु. ५५/केजी। बजारभन्दा सस्तो!')) }} accessibilityRole="button"
-        style={{ minHeight: 58, borderRadius: 14, backgroundColor: made ? Colors.successSoft : GREEN, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: 12 }}>
-        <Icon name={made ? 'check' : 'edit-3'} size={22} color={made ? Colors.success : '#fff'} />
-        <Text style={{ fontSize: 19, fontWeight: '800', color: made ? Colors.success : '#fff' }}>{made ? tx('Price post made', 'भाउ पोस्ट बन्यो') : tx('Make "today’s price" post', '"आजको भाउ" पोस्ट बनाउने')}</Text>
+      <Pressable onPress={onChange} accessibilityRole="button" style={{ minHeight: 48, justifyContent: 'center' }}>
+        <Text style={{ fontSize: 17, fontWeight: '700', color: GREEN }}>{tx('Change my crops', 'मेरो उत्पादन बदल्नुहोस्')}</Text>
       </Pressable>
+    </View>
+  )
+}
+
+/** The farmer sends the post by hand: share to any chat / group, or save the photo. */
+export function ShareRow({ onShare }: { onShare: (how: 'share' | 'download') => void }) {
+  const { tx } = useT()
+  return (
+    <View style={{ gap: 10 }}>
+      <Pressable onPress={() => onShare('share')} accessibilityRole="button" style={{ minHeight: 62, borderRadius: 16, backgroundColor: GREEN, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: 12 }}>
+        <Icon name="share-2" size={24} color="#fff" />
+        <Text style={{ fontSize: 19, fontWeight: '800', color: '#fff', flexShrink: 1 }}>{tx('Send to a chat or group', 'च्याट वा ग्रुपमा पठाउनुहोस्')}</Text>
+      </Pressable>
+      <Pressable onPress={() => onShare('download')} accessibilityRole="button" style={{ minHeight: 62, borderRadius: 16, borderWidth: 2, borderColor: GREEN, backgroundColor: Colors.surface, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: 12 }}>
+        <Icon name="download" size={24} color={GREEN} />
+        <Text style={{ fontSize: 19, fontWeight: '800', color: GREEN, flexShrink: 1 }}>{tx('Save photo to phone', 'फोटो फोनमा सेभ गर्नुहोस्')}</Text>
+      </Pressable>
+      <Text style={{ fontSize: 14, color: Colors.ink2 }}>{tx('Saved photos can be posted from your own Facebook, TikTok or Status.', 'सेभ गरेको फोटो आफ्नै Facebook, TikTok वा Status बाट पोस्ट गर्न मिल्छ।')}</Text>
     </View>
   )
 }
@@ -110,7 +169,7 @@ export function fromNearest(lat: number, lon: number) {
   return { place, km: Math.round(dist(place) * 10) / 10, dir: DIRS[Math.round(((bearing + 360) % 360) / 45) % 8] }
 }
 
-export function SellCard({ onShare }: { onShare: (to: string) => void }) {
+export function SellCard({ onShare }: { onShare: (how: 'share' | 'download') => void }) {
   const { tx, num } = useT()
   const [step, setStep] = useState<'idle' | 'listening' | 'ready' | 'ok'>('idle')
   const [voice, setVoice] = useState(true)
@@ -185,12 +244,7 @@ export function SellCard({ onShare }: { onShare: (to: string) => void }) {
             </Pressable>
           ))}
           {!pin ? <Text style={{ fontSize: 14, color: Colors.ink2 }}>{tx('Only the distance from a known place is shown, not your exact home.', 'चिनेको ठाउँबाटको दूरी मात्र देखिन्छ, घरको ठ्याक्कै ठाउँ होइन।')}</Text> : null}
-          {([['Facebook', '#1877F2'], ['Viber', '#7360F2'], ['WhatsApp', '#25D366']] as const).map(([n, c]) => (
-            <Pressable key={n} onPress={() => onShare(n)} style={{ height: 58, borderRadius: 14, backgroundColor: c, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
-              <Icon name="share-2" size={22} color="#fff" />
-              <Text style={{ color: '#fff', fontSize: 19, fontWeight: '800' }}>{tx(`Send on ${n}`, `${n} मा पठाउने`)}</Text>
-            </Pressable>
-          ))}
+          <ShareRow onShare={onShare} />
         </>
       )}
     </View>
