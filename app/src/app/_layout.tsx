@@ -9,7 +9,9 @@ import { StatusBar } from 'expo-status-bar'
 import { useEffect } from 'react'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 
+import { ToastHost } from '@/components/kit'
 import { AuthProvider, useAuth } from '@/lib/auth'
+import { DemoProvider } from '@/lib/demo'
 import { LangProvider } from '@/lib/lang'
 import { registerPush } from '@/lib/push'
 
@@ -52,6 +54,10 @@ function RootStack() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="offer" />
         <Stack.Screen name="template" />
+        <Stack.Screen name="notifications" />
+        <Stack.Screen name="plans" />
+        <Stack.Screen name="review/[id]" />
+        <Stack.Screen name="add-business" />
       </Stack.Protected>
     </Stack>
   )
@@ -62,8 +68,11 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <LangProvider>
         <AuthProvider>
-          <StatusBar style="dark" />
-          <RootStack />
+          <DemoProvider>
+            <StatusBar style="dark" />
+            <RootStack />
+            <ToastHost />
+          </DemoProvider>
         </AuthProvider>
       </LangProvider>
     </SafeAreaProvider>

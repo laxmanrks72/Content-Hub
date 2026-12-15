@@ -1,4 +1,4 @@
-// Main app tabs (MVP): Home, Create, पात्रो (Calendar), Hub.
+// Main app tabs, as in the prototype: Home, Create, पात्रो (Calendar), Insights, Hub.
 import { NativeTabs } from 'expo-router/native-tabs'
 
 import { Colors } from '@/constants/theme'
@@ -19,6 +19,10 @@ export default function TabsLayout() {
       <NativeTabs.Trigger name="calendar">
         <NativeTabs.Trigger.Label>{tx('Calendar', 'पात्रो')}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="calendar" md="calendar_month" />
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="insights">
+        <NativeTabs.Trigger.Label>{tx('Insights', 'नतिजा')}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="chart.bar.fill" md="bar_chart" />
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="hub">
         <NativeTabs.Trigger.Label>{tx('Hub', 'हब')}</NativeTabs.Trigger.Label>

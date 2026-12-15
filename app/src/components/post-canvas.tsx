@@ -21,13 +21,15 @@ type Props = {
   cta?: string
   badge?: string
   photo?: string | null
+  /** 0.8 small, 1 medium, 1.2 large headline (editor Text sheet) */
+  textScale?: number
   ref?: Ref<ComponentRef<typeof View>>
 }
 
-export function PostCanvas({ w, h, layout, brand, initials, name, headline, sub, cta, badge, photo, ref }: Props) {
+export function PostCanvas({ w, h, layout, brand, initials, name, headline, sub, cta, badge, photo, textScale = 1, ref }: Props) {
   const k = Math.min(w, h * 0.85) / 300
   const fg = '#FFFFFF'
-  const hl = { fontSize: 27 * k, lineHeight: 30 * k, fontWeight: '800' as const, color: fg }
+  const hl = { fontSize: 27 * k * textScale, lineHeight: 30 * k * textScale, fontWeight: '800' as const, color: fg }
   const subStyle = { fontSize: 12.5 * k, lineHeight: 16 * k, color: fg, opacity: 0.85, marginTop: 4 * k }
 
   const photoEl =
