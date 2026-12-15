@@ -18,7 +18,7 @@ import { SocialAccounts } from '@/components/social-accounts'
 import { Colors, Radius, Space, Type } from '@/constants/theme'
 import { useAuth } from '@/lib/auth'
 import { AGENT_ACTIVITY, AGENTS, type ApproveItem, type Biz } from '@/lib/demo-data'
-import { notifsFor, useDemo } from '@/lib/demo'
+import { notifsFor, SHOW_SWITCHER, useDemo } from '@/lib/demo'
 import { listPosts, type Post } from '@/lib/publish'
 import { listAccounts, type SocialAccount } from '@/lib/social'
 
@@ -75,7 +75,7 @@ export default function Home() {
   const bizIds = bizList.map((b) => b.id)
   const newCount = notifsFor(selected, bizIds).filter((n) => n.unread && !readIds.includes(n.id)).length
   const scopeName = biz ? t(biz.name) : tx('All businesses', 'सबै व्यवसाय')
-  const multi = demo.bizLimit > 1
+  const multi = SHOW_SWITCHER && demo.bizLimit > 1
 
   const when = (d: Date) => {
     const day = sameDay(d, now) ? tx('today', 'आज') : d.toLocaleDateString(lang === 'ne' ? 'ne-NP' : 'en-GB', { day: 'numeric', month: 'short' })

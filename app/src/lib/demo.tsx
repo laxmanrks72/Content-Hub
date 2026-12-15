@@ -12,6 +12,8 @@ import {
 import { useLang } from './lang'
 
 /** Turn off to hide every sample business and sample queue item. */
+// Business switcher on Home (for people with 2+ businesses). Off for now: Home shows your own business only.
+export const SHOW_SWITCHER = false
 export const DEMO = true
 
 export type Toast = { text: string; undo?: () => void; action?: string; onAction?: () => void; success?: boolean }
@@ -83,7 +85,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
 
   const [samples, setSamples] = useState<Biz[]>(DEMO ? SAMPLE_BUSINESSES : [])
   const bizList = useMemo(() => (me ? [me, ...samples] : samples), [me, samples])
-  const [selected, setSelected] = useState('all')
+  const [selected, setSelected] = useState(SHOW_SWITCHER ? 'all' : 'me')
   const [items, setItems] = useState<ApproveItem[]>(DEMO ? APPROVE_ITEMS : [])
   const [replies, setReplies] = useState<Reply[]>(DEMO ? REPLIES : [])
   const [done, setDone] = useState<DoneItem[]>(DEMO ? DONE_ITEMS : [])
