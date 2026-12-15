@@ -7,6 +7,7 @@ import { useState } from 'react'
 import { Pressable, Switch, Text, TextInput, View } from 'react-native'
 
 import { Btn, Card, Chip, H2, Icon, Page, PlatformBadge, SampleChip, Segmented, useT, type Tone } from '@/components/kit'
+import { SpeechClips } from '@/components/speech-clips'
 import { Colors, Type } from '@/constants/theme'
 import { useDemo } from '@/lib/demo'
 
@@ -33,18 +34,18 @@ const KIND: Record<Kind, [Tone, string, string, string]> = {
 
 export function Politician() {
   const { tx } = useT()
-  const [tab, setTab] = useState<'guard' | 'blocked' | 'rules' | 'posts'>('guard')
+  const [tab, setTab] = useState<'guard' | 'speech' | 'rules' | 'posts'>('guard')
   const [list, setList] = useState(START)
   const [blocked, setBlocked] = useState<string[]>(['hate_page_01', 'bot_nepal_99'])
   return (
     <Page title={tx('Political figure', 'राजनीतिक व्यक्तित्व')} sub={tx('Sample: Hon. [Name] · Ward 5 page', 'नमुना: माननीय [Name] · वडा ५ पेज')} right={<SampleChip />}>
       <Segmented value={tab} onChange={setTab} options={[
-        { id: 'guard', label: tx('Comments', 'कमेन्ट') }, { id: 'blocked', label: tx('Blocked', 'ब्लक') },
+        { id: 'guard', label: tx('Comments', 'कमेन्ट') }, { id: 'speech', label: tx('Speech', 'भाषण') },
         { id: 'rules', label: tx('Filters', 'फिल्टर') }, { id: 'posts', label: tx('Notice', 'सूचना') },
       ]} />
       {tab === 'guard' ? <Guard list={list} setList={setList} blocked={blocked} setBlocked={setBlocked} />
-        : tab === 'blocked' ? <Blocked blocked={blocked} setBlocked={setBlocked} />
-        : tab === 'rules' ? <Rules /> : <Notice />}
+        : tab === 'speech' ? <SpeechClips />
+        : tab === 'rules' ? <><Rules /><H2>{tx('Blocked accounts', 'ब्लक गरिएका खाता')}</H2><Blocked blocked={blocked} setBlocked={setBlocked} /></> : <Notice />}
     </Page>
   )
 }
