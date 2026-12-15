@@ -1,6 +1,6 @@
 # Content Hub: project context for an AI assistant (ChatGPT, Claude, or other)
 
-Upload this file to the assistant first. It describes the whole project as of **2026-12-14**.
+Upload this file to the assistant first. It describes the whole project as of **2026-12-15** (last commit `ed2c050`).
 The owner (Rks) is not a developer and builds only with AI. Reply to Rks in simple Nepali (or
 romanized Nepali), one step at a time, with exact commands to copy and paste.
 
@@ -26,12 +26,19 @@ app/          real app: Expo SDK 58, React Native 0.88, React 19.3, TypeScript, 
   src/app/        screens (routes)
     (auth)/         welcome, sign-in (phone), verify (OTP)
     onboarding/     details, brand, rhythm, ready
-    (tabs)/         home, create, calendar (पात्रो), hub
+    (tabs)/         home, create, calendar (पात्रो), insights, hub
     offer.tsx       offer builder        template.tsx  template gallery + editor
+    demo screens:   demos (list of 5 user types), simple, local-shop, creator, enterprise,
+                    politician, market, ideas, studio/[kind], review/[id], notifications, plans,
+                    add-business
     meta-connected.tsx  return link after Facebook login
   src/lib/        auth, lang (ne/en), supabase client, publish, social, offer, templates,
-                  festivals, push (notifications), phone (Nepali digits)
-  src/components/ ui kit, create-tiles, post-canvas (template renderer), platform-preview (FB/IG look)
+                  festivals, push (notifications), phone (Nepali digits),
+                  demo.tsx (DemoProvider + DEMO / SHOW_SWITCHER flags), demo-data.ts, market-data.ts, hub-data.ts
+  src/components/ ui kit, kit.tsx (demo UI kit: Page, BottomNav, Card, Chip, Btn, Segmented...),
+                  create-tiles, post-canvas (template renderer), platform-preview (FB/IG look),
+                  studios, simple-mode, local-shop, creator, enterprise, politician, speech-clips,
+                  *-extras.tsx (extra features per mode), mode-extras (weekly report, festival countdown, mode Hub)
   scripts/update.ps1  one-command over-the-air update (see section 6)
 supabase/
   migrations/   SQL files, run by hand in the Supabase SQL Editor, in name order
@@ -132,7 +139,35 @@ Deploying changes the live server: do it only when Rks agrees.
 - Styling from `src/constants/theme.ts` (`Colors`, `Space`, `Radius`, `Type`); brand blue `#2F4FD8`.
 - The app only ever uses the publishable key; anything privileged goes in an Edge Function.
 
-## 8. Status by plan week
+## 8. Demo mode (added 2026-12-15)
+
+Rks asked to see every planned feature working, so the app now shows **all prototype features with
+sample data**. Real features stay real: login, onboarding, Facebook/Instagram connect, Create +
+post now/schedule, Calendar posts, push. Everything sample is marked with a "Sample data / नमुना डाटा" chip.
+
+- Sample data lives in `src/lib/demo-data.ts`, `market-data.ts`, `hub-data.ts` and inside each
+  demo component. `DemoProvider` in `src/lib/demo.tsx` holds demo state (drafts, replies, plans,
+  offline/limit switches). `export const DEMO = true`: set to `false` to hide sample data once real
+  data exists. `SHOW_SWITCHER = false`: Home business switcher hidden (Rks did not want it).
+- AI captions: while `AI_CAPTIONS_READY=false` Create shows sample captions with a note.
+- Home → "See demos for 5 kinds of users" (route `/demos`), also Hub → Try other views:
+  1. **Farmer (Simple mode)** `/simple`: big text, 3 tabs, voice post, market price post, voice order list.
+  2. **Small business** `/local-shop`: salon / pharmacy / dairy; navbar Home, Enquiries, Photo→Post,
+     Calendar, Hub; Viber broadcast, Google review replies, booking/refill/delivery reminders.
+  3. **Content creator** `/creator`: navbar Home, Reel, Deals, Fans, Hub; reel maker, thumbnail A/B
+     test, brand deals, earnings, collab finder.
+  4. **Big business** `/enterprise`: Bank or Hotel chain; navbar Overview, Approvals, Notices,
+     Insights, Admin; approval chain with audit trail, urgent notice fast-track, crisis mode,
+     branch photo approval, hotel free rooms linked to offers.
+  5. **Political figure** `/politician`: navbar Comments, Speech, Complaints, Events, Hub; comment
+     guard (auto-hide hate, delete, block, report threats, never hide genuine criticism, blocked
+     words, 3-strike block), fake page alert, speech video → AI clips with subtitles, ward complaint
+     tracker with before/after report post, events with "meet us here" posts.
+  Every mode's Hub: weekly report to Viber/WhatsApp, festival countdown.
+- None of the demo features above has a backend yet. Turning one into a real feature = new
+  table/migration + Edge Function + replace the sample data with a query.
+
+## 9. Status by plan week
 
 | Week | Item | Status |
 |---|---|---|
@@ -143,9 +178,9 @@ Deploying changes the live server: do it only when Rks agrees.
 | 9 | Image templates (1:1, 4:5, sector packs), FB/IG preview | done |
 | 10–11 | Schedule, retry, posted/failed notifications | done; **not done**: approval record (who/when), claim safety check, quick fix |
 | 12 | Calendar week/month, festivals, best-time tip | done (festival list in `src/lib/festivals.ts`, Dec 2026–Apr 2027, check the Nepal Gazette) |
-| 13 | Simple mode (farmers): big buttons, Nepali first, share to Viber/WhatsApp | **next** |
+| 13 | Simple mode (farmers): big buttons, Nepali first, share to Viber/WhatsApp | UI done with sample data (`/simple`); not yet saved per user or as a real setting |
 | 14–15 | Free/Basic plans, post limits, eSewa + Khalti | not started |
-| 16 | Hub: brand kit, content rules, privacy policy, delete my data | partly (Hub screen exists, items marked "soon") |
+| 16 | Hub: brand kit, content rules, privacy policy, delete my data | UI done with sample data (agents, rules, team, plan, notifications); privacy policy + delete my data not done |
 | 17 | Security review, tests, Meta App Review submission | not started |
 | 18–19 | Play Store internal testing | not started (Google Play account $25 needed) |
 | 20 | Pilot with 20–50 businesses | not started |
@@ -153,7 +188,7 @@ Deploying changes the live server: do it only when Rks agrees.
 Open checks: a scheduled "Test Post" for 18:00 Dubai time on 2026-12-14 should have posted and sent
 a "posted" notification. Rks's business "बसन्त कृषि फर्म" is saved with type `shop`.
 
-## 9. Known gotchas
+## 10. Known gotchas
 
 - `eas update` does not read `eas.json` build env; without loading `app/.env` the update ships a
   placeholder Supabase URL and the app breaks. `scripts/update.ps1` handles this.
@@ -163,7 +198,7 @@ a "posted" notification. Rks's business "बसन्त कृषि फर्�
   App Review (week 17).
 - The phone's clock is Dubai time (GMT+4); the server stores UTC.
 
-## 10. How to work with Rks
+## 11. How to work with Rks
 
 - One small step at a time; say exactly which folder and which window (PowerShell, browser,
   Supabase SQL Editor).
