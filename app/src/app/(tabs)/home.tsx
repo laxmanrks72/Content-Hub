@@ -114,6 +114,14 @@ export default function Home() {
         contentContainerStyle={{ padding: Space.lg, gap: Space.lg, paddingBottom: 40 }}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} colors={[Colors.primary]} />}>
+        <Pressable onPress={() => router.push('/demos')} accessibilityRole="button" style={styles.demos}>
+          <Icon name="mc:view-grid-outline" size={22} color={Colors.primary} />
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontSize: 14.5, fontWeight: '800', color: Colors.ink }}>{tx('See demos for 5 kinds of users', '५ प्रकारका प्रयोगकर्ताको डेमो')}</Text>
+            <Text style={{ fontSize: 12, color: Colors.ink2 }}>{tx('Farmer, shop, creator, bank/hotel, politician', 'किसान, पसल, क्रिएटर, बैंक/होटल, नेता')}</Text>
+          </View>
+          <Icon name="chevron-right" size={18} color={Colors.ink2} />
+        </Pressable>
         {limitHit ? (
           <View style={styles.limit} accessibilityRole="alert">
             <Icon name="alert-circle" size={22} color={Colors.warn} />
@@ -435,6 +443,7 @@ function SearchSheet({ open, onClose, onPick }: { open: boolean; onClose: () => 
 }
 
 const styles = StyleSheet.create({
+  demos: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: Colors.primary, backgroundColor: Colors.primarySoft },
   header: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 8, backgroundColor: Colors.surface, borderBottomWidth: 1, borderBottomColor: Colors.line },
   switchBtn: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 10, height: 50, paddingLeft: 4, paddingRight: 8, borderRadius: 12 },
   summary: { borderRadius: Radius.xl, padding: Space.lg },

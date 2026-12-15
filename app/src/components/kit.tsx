@@ -59,7 +59,7 @@ export function Btn({
         style,
       ]}>
       {loading ? <ActivityIndicator color={fg} /> : icon ? <Icon name={icon} size={size === 'lg' ? 22 : 17} color={fg} /> : null}
-      <Text style={{ color: fg, fontSize: size === 'lg' ? 18 : size === 'compact' ? 13.5 : 15, fontWeight: '700' }} numberOfLines={1}>
+      <Text style={[s.tight, { color: fg, fontSize: size === 'lg' ? 18 : size === 'compact' ? 13.5 : 15, fontWeight: '700' }]} numberOfLines={1}>
         {label}
       </Text>
     </Pressable>
@@ -85,11 +85,13 @@ const TONE: Record<Tone, [string, string]> = {
 export function Chip({ tone = 'neutral', icon, children, style }: { tone?: Tone; icon?: string; children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const [bg, fg] = TONE[tone]
   return (
+    <View style={s.row}>
     <View style={[s.chip, { backgroundColor: bg }, style]}>
       {icon ? <Icon name={icon} size={12} color={fg} /> : null}
-      <Text style={{ fontSize: 11.5, fontWeight: '700', color: fg }} numberOfLines={1}>
+      <Text style={[s.tight, { fontSize: 11.5, fontWeight: '700', color: fg }]} numberOfLines={1}>
         {children}
       </Text>
+    </View>
     </View>
   )
 }
@@ -188,7 +190,7 @@ export function Segmented<T extends string | number>({
         const on = o.id === value
         return (
           <Pressable key={String(o.id)} onPress={() => onChange(o.id)} accessibilityRole="tab" accessibilityState={{ selected: on }} style={[s.segBtn, on && s.segOn]}>
-            <Text style={{ fontSize: 13, fontWeight: '700', color: on ? Colors.ink : Colors.ink2 }} numberOfLines={1}>
+            <Text style={[s.tight, { fontSize: 13, fontWeight: '700', color: on ? Colors.ink : Colors.ink2 }]} numberOfLines={1}>
               {o.label}
             </Text>
             {o.sub ? <Text style={{ fontSize: 10.5, fontWeight: '700', color: Colors.success }}>{o.sub}</Text> : null}
@@ -213,7 +215,7 @@ export function Pill({ label, on, onPress, icon, dark }: { label: string; on?: b
       accessibilityState={{ selected: !!on }}
       style={[s.pill, on ? { backgroundColor: onBg, borderColor: dark ? Colors.ink : Colors.primary } : null]}>
       {icon ? <Icon name={icon} size={14} color={on ? onFg : Colors.primary} /> : null}
-      <Text style={{ fontSize: 13, fontWeight: '700', color: on ? onFg : Colors.ink }}>{label}</Text>
+      <Text style={[s.tight, { fontSize: 13, fontWeight: '700', color: on ? onFg : Colors.ink }]}>{label}</Text>
     </Pressable>
   )
 }
@@ -378,9 +380,11 @@ export function Note({ icon, text }: { icon: string; text: string }) {
 }
 
 export const s = StyleSheet.create({
+  row: { flexDirection: 'row' },
+  tight: { includeFontPadding: false, textAlignVertical: 'center' },
   iconBtn: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   dot: { position: 'absolute', top: 10, right: 10, width: 10, height: 10, borderRadius: 5, backgroundColor: Colors.danger, borderWidth: 2, borderColor: Colors.surface },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 24, paddingHorizontal: 9, borderRadius: 12, alignSelf: 'flex-start' },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 24, paddingHorizontal: 9, borderRadius: 12 },
   bizTag: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 24, paddingHorizontal: 8, borderRadius: 12, backgroundColor: Colors.neutralSoft, alignSelf: 'flex-start' },
   pBadge: { height: 20, minWidth: 20, paddingHorizontal: 4, borderRadius: 6, borderWidth: 1, borderColor: Colors.line, backgroundColor: Colors.surface, alignItems: 'center', justifyContent: 'center' },
   card: { backgroundColor: Colors.surface, borderRadius: Radius.lg, borderWidth: 1, borderColor: Colors.line },
@@ -388,7 +392,7 @@ export const s = StyleSheet.create({
   seg: { flexDirection: 'row', padding: 4, gap: 4, backgroundColor: Colors.neutralSoft, borderRadius: Radius.md },
   segBtn: { flex: 1, minHeight: 40, borderRadius: 10, flexDirection: 'row', flexWrap: 'wrap', alignContent: 'center', alignItems: 'center', justifyContent: 'center', gap: 5, paddingHorizontal: 4 },
   segOn: { backgroundColor: Colors.surface, elevation: 1 },
-  count: { minWidth: 20, height: 20, lineHeight: 20, paddingHorizontal: 6, borderRadius: 10, fontSize: 11, fontWeight: '700', textAlign: 'center', overflow: 'hidden' },
+  count: { includeFontPadding: false, textAlignVertical: 'center', minWidth: 20, height: 20, lineHeight: 20, paddingHorizontal: 6, borderRadius: 10, fontSize: 11, fontWeight: '700', textAlign: 'center', overflow: 'hidden' },
   pill: { height: 38, paddingHorizontal: 13, borderRadius: 19, borderWidth: 1, borderColor: Colors.line, backgroundColor: Colors.surface, flexDirection: 'row', alignItems: 'center', gap: 6 },
   backdrop: { flex: 1, backgroundColor: 'rgba(14,23,38,0.45)' },
   sheet: { backgroundColor: Colors.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '88%' },

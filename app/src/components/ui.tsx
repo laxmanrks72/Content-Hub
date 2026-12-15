@@ -76,7 +76,7 @@ const styles = StyleSheet.create({
   btnPrimary: { backgroundColor: Colors.primary },
   btnSecondary: { backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.line },
   btnGhost: { backgroundColor: 'transparent', height: 44 },
-  btnText: { fontSize: 16, fontWeight: '700' },
+  btnText: { fontSize: 16, fontWeight: '700', includeFontPadding: false, textAlignVertical: 'center' },
   footer: { marginTop: 'auto', paddingTop: Space.lg, gap: Space.sm },
   error: { color: Colors.danger, backgroundColor: Colors.dangerSoft, padding: Space.md, borderRadius: Radius.sm, marginTop: Space.md },
 })

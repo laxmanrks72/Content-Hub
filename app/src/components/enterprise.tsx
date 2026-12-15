@@ -19,24 +19,45 @@ const STAGES = [
   { en: 'Compliance', ne: 'कम्प्लायन्स', who: 'Rajan K.' }, { en: 'Head', ne: 'प्रमुख', who: 'Sunita M.' },
 ]
 type Nav = 'overview' | 'approvals' | 'notices' | 'admin'
+type Org = 'bank' | 'hotel'
+const HOTELS: typeof BRANCHES = [
+  ['Kathmandu', 'काठमाडौँ', 11, 1, 'ok'], ['Pokhara Lakeside', 'पोखरा लेकसाइड', 8, 2, 'waiting'], ['Chitwan', 'चितवन', 6, 0, 'ok'],
+  ['Nagarkot', 'नगरकोट', 3, 1, 'waiting'], ['Lumbini', 'लुम्बिनी', 2, 1, 'blocked'],
+]
+const HOTEL_NOTICES = [
+  { id: 'weather', icon: 'cloud-rain', en: 'Road / weather', ne: 'सडक / मौसम', dEn: 'The road to [Hotel] is blocked by landslide. Guests: call [Phone] for pickup.', dNe: 'पहिरोले [Hotel] जाने सडक अवरुद्ध छ। पाहुनाहरू पिकअपका लागि [Phone] मा फोन गर्नुहोस्।' },
+  { id: 'fraud', icon: 'alert-octagon', en: 'Fake booking page', ne: 'नक्कली बुकिङ पेज', dEn: 'A fake page is taking advance payments in our name. Book only on our official page or [Phone].', dNe: 'हाम्रो नाममा नक्कली पेजले अग्रिम पैसा लिँदैछ। आधिकारिक पेज वा [Phone] बाट मात्र बुक गर्नुहोस्।' },
+  { id: 'power', icon: 'zap-off', en: 'Power / water cut', ne: 'बिजुली / पानी कटौती', dEn: 'Backup power is on at [Hotel]. Hot water may be slow from [Time] to [Time].', dNe: '[Hotel] मा ब्याकअप बिजुली छ। [Time] देखि [Time] सम्म तातो पानी ढिलो हुन सक्छ।' },
+  { id: 'holiday', icon: 'calendar', en: 'Festival offer pause', ne: 'चाड अफर रोक', dEn: 'Our Dashain offer is fully booked at all 5 hotels. Thank you!', dNe: 'हाम्रो दशैँ अफर ५ वटै होटलमा पूरा बुक भयो। धन्यवाद!' },
+]
+const ORG = {
+  bank: { name: 'Sample Bank Ltd.', sub: ['Enterprise · 5 branch pages', 'इन्टरप्राइज · ५ शाखा पेज'], short: 'SAMPLE BANK LTD.', unit: ['Branches', 'शाखाहरू'], unitOne: ['Branch', 'शाखा'], kpi: ['Branch pages', 'शाखा पेज'],
+    post: ['Fixed deposit rate post', 'मुद्दती निक्षेप दर पोस्ट'], head: ['New fixed deposit rate', 'नयाँ मुद्दती निक्षेप दर'], v1: '[X]', v2: '[X]% p.a.', neLine: 'नयाँ मुद्दती निक्षेप दर', neg: ['Most negative comments: ATM queue at Nepalgunj (sample).', 'धेरै नकारात्मक: नेपालगन्जको ATM लाइन (नमुना)।'], check: 'Compliance' },
+  hotel: { name: 'Sample Hotels Group', sub: ['Hotel chain · 5 hotel pages', 'होटल चेन · ५ होटल पेज'], short: 'SAMPLE HOTELS', unit: ['Hotels', 'होटलहरू'], unitOne: ['Hotel', 'होटल'], kpi: ['Hotel pages', 'होटल पेज'],
+    post: ['Winter stay offer post', 'जाडो बसाइ अफर पोस्ट'], head: ['Winter stay offer', 'जाडो बसाइ अफर'], v1: '[X]% off', v2: '[X]% off · 2 nights+', neLine: 'जाडो बसाइ अफर', neg: ['Most negative comments: slow check-in at Lumbini (sample).', 'धेरै नकारात्मक: लुम्बिनीमा ढिलो चेक-इन (नमुना)।'], check: 'Brand' },
+}
 
 export function Enterprise() {
   const { tx } = useT()
   const [nav, setNav] = useState<Nav>('overview')
+  const [org, setOrg] = useState<Org>('bank')
+  const o = ORG[org]
   return (
-    <Page title="Sample Bank Ltd." sub={tx('Enterprise · 5 branch pages', 'इन्टरप्राइज · ५ शाखा पेज')} right={<SampleChip />}>
+    <Page title={o.name} sub={tx(o.sub[0], o.sub[1])} right={<SampleChip />}>
+      <Segmented value={org} onChange={(v) => { setOrg(v); setNav('overview') }} options={[{ id: 'bank', label: tx('Bank', 'बैंक') }, { id: 'hotel', label: tx('Hotel chain', 'होटल चेन') }]} />
       <Segmented value={nav} onChange={setNav} options={[
         { id: 'overview', label: tx('Overview', 'सारांश') }, { id: 'approvals', label: tx('Approvals', 'स्वीकृति') },
         { id: 'notices', label: tx('Notices', 'सूचना') }, { id: 'admin', label: tx('Admin', 'एडमिन') },
       ]} />
-      {nav === 'overview' ? <Overview onOpen={() => setNav('approvals')} /> : nav === 'approvals' ? <ApprovalChain /> : nav === 'notices' ? <UrgentNotice /> : <Admin />}
+      {nav === 'overview' ? <Overview key={org} org={org} onOpen={() => setNav('approvals')} /> : nav === 'approvals' ? <ApprovalChain key={org} org={org} /> : nav === 'notices' ? <UrgentNotice key={org} org={org} /> : <Admin />}
     </Page>
   )
 }
 
-function Overview({ onOpen }: { onOpen: () => void }) {
+function Overview({ onOpen, org }: { onOpen: () => void; org: Org }) {
   const { tx, num, lang } = useT()
-  const kpis: [string, string, string][] = [['briefcase', tx('Branch pages', 'शाखा पेज'), '5'], ['shield', tx('In compliance', 'नियम अनुसार'), '96%'], ['lock', tx('Off-brand blocked', 'ब्रान्ड बाहिर रोकिएको'), '3']]
+  const o = ORG[org]
+  const kpis: [string, string, string][] = [['briefcase', tx(o.kpi[0], o.kpi[1]), '5'], ['shield', tx('In compliance', 'नियम अनुसार'), '96%'], ['lock', tx('Off-brand blocked', 'ब्रान्ड बाहिर रोकिएको'), '3']]
   const tone: Record<string, [Tone, string]> = { ok: ['approved', tx('On track', 'ठिक छ')], waiting: ['waiting', tx('Waiting', 'पर्खँदै')], blocked: ['danger', tx('Blocked', 'रोकिएको')] }
   return (
     <>
@@ -57,13 +78,13 @@ function Overview({ onOpen }: { onOpen: () => void }) {
         </Pressable>
       </View>
       <Card>
-        <Text style={{ fontSize: 15, fontWeight: '800', color: Colors.ink, padding: 14, paddingBottom: 8 }}>{tx('Branches', 'शाखाहरू')}</Text>
+        <Text style={{ fontSize: 15, fontWeight: '800', color: Colors.ink, padding: 14, paddingBottom: 8 }}>{tx(o.unit[0], o.unit[1])}</Text>
         <View style={{ flexDirection: 'row', paddingHorizontal: 14, paddingVertical: 6, backgroundColor: '#F8F9FB', borderTopWidth: 1, borderBottomWidth: 1, borderColor: Colors.line }}>
-          {[tx('Branch', 'शाखा'), tx('Posts', 'पोस्ट'), tx('Waiting', 'बाँकी'), tx('Status', 'स्थिति')].map((h, i) => (
+          {[tx(o.unitOne[0], o.unitOne[1]), tx('Posts', 'पोस्ट'), tx('Waiting', 'बाँकी'), tx('Status', 'स्थिति')].map((h, i) => (
             <Text key={h} style={{ flex: i === 0 ? 2 : i === 3 ? 1.6 : 1, fontSize: 11, fontWeight: '700', color: Colors.ink2, textAlign: i === 0 ? 'left' : 'right' }}>{h}</Text>
           ))}
         </View>
-        {BRANCHES.map(([en, ne, posts, wait, st], i) => (
+        {(org === 'hotel' ? HOTELS : BRANCHES).map(([en, ne, posts, wait, st], i) => (
           <View key={en} style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderColor: Colors.line }}>
             <Text style={{ flex: 2, fontSize: 13, fontWeight: '700', color: Colors.ink }}>{lang === 'en' ? en : ne}</Text>
             <Text style={{ flex: 1, fontSize: 13, textAlign: 'right', color: Colors.ink }}>{num(posts)}</Text>
@@ -87,20 +108,21 @@ function Overview({ onOpen }: { onOpen: () => void }) {
             </View>
           ))}
         </View>
-        <Text style={[Type.xs, { color: Colors.ink2, marginTop: 8 }]}>{tx('Most negative comments: ATM queue at Nepalgunj (sample).', 'धेरै नकारात्मक: नेपालगन्जको ATM लाइन (नमुना)।')}</Text>
+        <Text style={[Type.xs, { color: Colors.ink2, marginTop: 8 }]}>{tx(o.neg[0], o.neg[1])}</Text>
       </Card>
     </>
   )
 }
 
-function ApprovalChain() {
+function ApprovalChain({ org }: { org: Org }) {
   const { tx, lang } = useT()
+  const o = ORG[org]
   const { showToast } = useDemo()
   const [stage, setStage] = useState(1)
   const [version, setVersion] = useState(1)
   const [sentBack, setSentBack] = useState(false)
   const [log, setLog] = useState([{ who: 'Writer agent', what: tx('Draft v1 from the locked template', 'लक गरिएको टेम्प्लेटबाट ड्राफ्ट v1'), when: '9:02 AM' }])
-  const rate = version > 1 ? '[X]% p.a.' : '[X]'
+  const rate = version > 1 ? o.v2 : o.v1
   const role = STAGES[Math.min(stage, 3)]
   const time = ['9:40 AM', '10:15 AM', '10:32 AM', '11:05 AM', '11:20 AM', '11:48 AM'][log.length] ?? '12:00 PM'
   const add = (who: string, what: string) => setLog((l) => [...l, { who, what, when: time }])
@@ -124,7 +146,7 @@ function ApprovalChain() {
   return (
     <>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Text style={{ fontSize: 19, fontWeight: '800', color: Colors.ink }}>{tx('Fixed deposit rate post', 'मुद्दती निक्षेप दर पोस्ट')}</Text>
+        <Text style={{ fontSize: 19, fontWeight: '800', color: Colors.ink }}>{tx(o.post[0], o.post[1])}</Text>
         <Chip tone="neutral">v{version}</Chip>
       </View>
       <Card>
@@ -133,10 +155,10 @@ function ApprovalChain() {
             <Icon name="lock" size={12} color="#fff" />
             <Text style={{ color: '#fff', fontSize: 11, fontWeight: '700' }}>{tx('Locked template', 'लक टेम्प्लेट')}</Text>
           </View>
-          <Text style={{ fontSize: 11, fontWeight: '700', color: '#9FB4E8' }}>SAMPLE BANK LTD.</Text>
-          <Text style={{ fontSize: 20, fontWeight: '900', color: '#fff', marginTop: 8 }}>{tx('New fixed deposit rate', 'नयाँ मुद्दती निक्षेप दर')}</Text>
+          <Text style={{ fontSize: 11, fontWeight: '700', color: '#9FB4E8' }}>{o.short}</Text>
+          <Text style={{ fontSize: 20, fontWeight: '900', color: '#fff', marginTop: 8 }}>{tx(o.head[0], o.head[1])}</Text>
           <Text style={{ fontSize: 30, fontWeight: '900', color: '#F2C14E' }}>{rate}</Text>
-          <Text style={{ fontSize: 13, color: '#fff', marginTop: 4 }}>नयाँ मुद्दती निक्षेप दर · {rate}</Text>
+          <Text style={{ fontSize: 13, color: '#fff', marginTop: 4 }}>{o.neLine} · {rate}</Text>
           {version > 1 ? <Text style={{ fontSize: 11, color: 'rgba(255,255,255,0.85)', marginTop: 8 }}>From [Date] · Terms apply · [Date] देखि · सर्तहरू लागू</Text> : null}
         </View>
         <Text style={{ paddingHorizontal: 14, paddingVertical: 8, fontSize: 11, color: Colors.ink2 }}>🔒 {tx('Logo, colours and layout are locked. Only the rate and date can change.', 'लोगो, रङ र लेआउट लक छ। दर र मिति मात्र बदलिन्छ।')}</Text>
@@ -203,14 +225,15 @@ const NOTICE_TYPES = [
   { id: 'fraud', icon: 'alert-octagon', en: 'Fraud alert', ne: 'ठगी सावधानी', dEn: 'We never ask for your PIN or OTP by phone or message. Do not share it with anyone.', dNe: 'हामी फोन वा म्यासेजबाट कहिल्यै PIN वा OTP माग्दैनौँ। कसैलाई नदिनुहोस्।' },
   { id: 'weather', icon: 'cloud-rain', en: 'Weather closure', ne: 'मौसमका कारण बन्द', dEn: '[Branch] is closed today because of heavy rain. Please use the nearest branch or mobile banking.', dNe: 'भारी वर्षाका कारण [Branch] आज बन्द छ। नजिकको शाखा वा मोबाइल बैंकिङ प्रयोग गर्नुहोस्।' },
 ]
-function UrgentNotice() {
+function UrgentNotice({ org }: { org: Org }) {
   const { tx } = useT()
   const { showToast } = useDemo()
   const [type, setType] = useState('fraud')
   const [allPages, setAllPages] = useState(true)
   const [pin, setPin] = useState(true)
   const [approvals, setApprovals] = useState(0)
-  const n = NOTICE_TYPES.find((x) => x.id === type) ?? NOTICE_TYPES[2]
+  const types = org === 'hotel' ? HOTEL_NOTICES : NOTICE_TYPES
+  const n = types.find((x) => x.id === type) ?? types[0]
   return (
     <>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -219,7 +242,7 @@ function UrgentNotice() {
         <Chip tone="danger">{tx('Fast-track', 'छिटो बाटो')}</Chip>
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-        {NOTICE_TYPES.map((x) => <Pill key={x.id} icon={x.icon} label={tx(x.en, x.ne)} on={type === x.id} onPress={() => { setType(x.id); setApprovals(0) }} />)}
+        {types.map((x) => <Pill key={x.id} icon={x.icon} label={tx(x.en, x.ne)} on={type === x.id} onPress={() => { setType(x.id); setApprovals(0) }} />)}
       </View>
       <Card style={{ padding: 14, gap: 12 }}>
         <View>
@@ -232,7 +255,7 @@ function UrgentNotice() {
         </View>
       </Card>
       <Card>
-        {([['briefcase', tx('Post on all 5 branch pages', '५ वटै शाखा पेजमा'), allPages, setAllPages], ['map-pin', tx('Pin to the top for 3 days', '३ दिन माथि पिन गर्नुहोस्'), pin, setPin]] as const).map(([ic, l, v, set], i) => (
+        {([['briefcase', org === 'hotel' ? tx('Post on all 5 hotel pages', '५ वटै होटल पेजमा') : tx('Post on all 5 branch pages', '५ वटै शाखा पेजमा'), allPages, setAllPages], ['map-pin', tx('Pin to the top for 3 days', '३ दिन माथि पिन गर्नुहोस्'), pin, setPin]] as const).map(([ic, l, v, set], i) => (
           <View key={l} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, minHeight: 52, borderTopWidth: i ? 1 : 0, borderColor: Colors.line }}>
             <Icon name={ic} size={18} color={Colors.ink2} />
             <Text style={{ flex: 1, fontSize: 13.5, fontWeight: '700', color: Colors.ink }}>{l}</Text>

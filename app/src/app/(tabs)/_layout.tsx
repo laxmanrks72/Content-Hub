@@ -7,7 +7,7 @@ import { useLang } from '@/lib/lang'
 export default function TabsLayout() {
   const { tx } = useLang()
   return (
-    <NativeTabs backgroundColor={Colors.surface} indicatorColor={Colors.primarySoft} labelStyle={{ selected: { color: Colors.primary } }}>
+    <NativeTabs backgroundColor={Colors.surface} indicatorColor={Colors.primarySoft} labelStyle={{ selected: { color: Colors.primary } }} labelVisibilityMode="labeled">
       <NativeTabs.Trigger name="home">
         <NativeTabs.Trigger.Label>{tx('Home', 'होम')}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="house.fill" md="home" />
