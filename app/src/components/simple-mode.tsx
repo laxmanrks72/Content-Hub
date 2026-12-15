@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
+import { MandiPrices, OrderBook } from '@/components/farmer-extras'
 import { Icon, IconBtn, SampleChip, Sheet, useT } from '@/components/kit'
 import { Colors } from '@/constants/theme'
 import { useDemo } from '@/lib/demo'
@@ -154,6 +155,7 @@ export function SimpleMode() {
               </View>
               <Text style={{ flex: 1, color: '#fff', fontSize: 21, fontWeight: '800' }}>{tx('Take a photo and make a post', 'फोटो खिचेर पोस्ट बनाउनुहोस्')}</Text>
             </Pressable>
+            <MandiPrices onPost={() => say(tx('Price post is ready in Make post (sample).', 'भाउ पोस्ट तयार भयो (नमुना)।'))} />
 
             <Text style={{ fontSize: 23, fontWeight: '900', color: Colors.ink }}>{tx('Today’s post', 'आजको पोस्ट')}</Text>
             {today ? (
@@ -187,6 +189,7 @@ export function SimpleMode() {
                 ))}
               </View>
             ) : null}
+            <OrderBook />
             <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center', paddingHorizontal: 4 }}>
               <Icon name="eye" size={22} color={GREEN} />
               <Text style={{ flex: 1, fontSize: 17, color: Colors.ink2 }}>{tx(`This week ${num('1,240')} people saw your posts (sample)`, `यो हप्ता ${num('1,240')} जनाले तपाईंको पोस्ट हेरे (नमुना)`)}</Text>

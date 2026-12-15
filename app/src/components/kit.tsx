@@ -290,9 +290,9 @@ export function EmptyState({ icon, title, body, action, tone = 'success' }: { ic
 
 /* ---------- Full-screen page shell: header with back, title, right side ---------- */
 export function Page({
-  title, sub, right, children, footer, onBack, scroll = true, left,
+  title, sub, right, children, footer, onBack, scroll = true, left, nav,
 }: {
-  title: string; sub?: string; right?: ReactNode; children: ReactNode; footer?: ReactNode; onBack?: () => void; scroll?: boolean; left?: ReactNode
+  title: string; sub?: string; right?: ReactNode; children: ReactNode; footer?: ReactNode; onBack?: () => void; scroll?: boolean; left?: ReactNode; nav?: ReactNode
 }) {
   const insets = useSafeAreaInsets()
   const { tx } = useT()
@@ -316,13 +316,34 @@ export function Page({
       </View>
       {offline ? <OfflineBar /> : null}
       {scroll ? (
-        <ScrollView contentContainerStyle={{ padding: Space.lg, gap: Space.lg, paddingBottom: Space.xxl + (footer ? 0 : insets.bottom) }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        <ScrollView contentContainerStyle={{ padding: Space.lg, gap: Space.lg, paddingBottom: Space.xxl + (footer || nav ? 0 : insets.bottom) }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           {children}
         </ScrollView>
       ) : (
         <View style={{ flex: 1 }}>{children}</View>
       )}
       {footer ? <View style={[s.footer, { paddingBottom: Math.max(insets.bottom, 10) + 8 }]}>{footer}</View> : null}
+      {nav}
+    </View>
+  )
+}
+
+/** Bottom navbar for a mode's own screens (Small business, Creator, Big business, Political figure). */
+export function BottomNav<T extends string>({ items, value, onChange, accent = Colors.primary }: { items: { id: T; icon: string; label: string }[]; value: T; onChange: (v: T) => void; accent?: string }) {
+  const insets = useSafeAreaInsets()
+  return (
+    <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: Colors.surface, borderTopWidth: 1, borderColor: Colors.line, paddingBottom: insets.bottom }}>
+      {items.map((it) => {
+        const on = it.id === value
+        return (
+          <Pressable key={it.id} onPress={() => onChange(it.id)} accessibilityRole="tab" accessibilityState={{ selected: on }} style={{ flex: 1, height: 66, alignItems: 'center', justifyContent: 'center', gap: 3 }}>
+            <View style={{ paddingHorizontal: 16, paddingVertical: 3, borderRadius: 14, backgroundColor: on ? Colors.primarySoft : 'transparent' }}>
+              <Icon name={it.icon} size={22} color={on ? accent : Colors.ink2} />
+            </View>
+            <Text style={[s.tight, { fontSize: 11.5, fontWeight: on ? '800' : '600', color: on ? accent : Colors.ink2 }]} numberOfLines={1}>{it.label}</Text>
+          </Pressable>
+        )
+      })}
     </View>
   )
 }

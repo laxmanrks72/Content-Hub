@@ -4,23 +4,27 @@
 import { useState } from 'react'
 import { Pressable, Switch, Text, View } from 'react-native'
 
-import { Btn, Card, Chip, H2, Icon, Page, PlatformBadge, Pill, SampleChip, Segmented, useT } from '@/components/kit'
+import { Collabs, Earnings, ThumbnailTest } from '@/components/creator-extras'
+import { ModeHub } from '@/components/mode-extras'
+import { BottomNav, Btn, Card, Chip, H2, Icon, Page, PlatformBadge, Pill, SampleChip, Segmented, useT } from '@/components/kit'
 import { Colors, Type } from '@/constants/theme'
 import { useDemo } from '@/lib/demo'
 
 const C = Colors.creator
-type Tab = 'home' | 'reel' | 'deals' | 'fans'
+type Tab = 'home' | 'reel' | 'deals' | 'fans' | 'hub'
 
 export function Creator() {
   const { tx } = useT()
   const [tab, setTab] = useState<Tab>('home')
   return (
-    <Page title={tx('Content creator', 'कन्टेन्ट क्रिएटर')} sub={tx('Sample: Asha Travels · Reels, TikTok, Shorts', 'नमुना: आशा ट्राभल्स · रिल, टिकटक, सर्ट्स')} right={<SampleChip />}>
-      <Segmented value={tab} onChange={setTab} options={[
-        { id: 'home', label: tx('Home', 'गृह') }, { id: 'reel', label: tx('Reel maker', 'रिल') },
-        { id: 'deals', label: tx('Deals', 'डिल') }, { id: 'fans', label: tx('Fans', 'फ्यान') },
-      ]} />
-      {tab === 'home' ? <Home onMake={() => setTab('reel')} /> : tab === 'reel' ? <ReelMaker /> : tab === 'deals' ? <Deals /> : <Fans />}
+    <Page title={tx('Content creator', 'कन्टेन्ट क्रिएटर')} sub={tx('Sample: Asha Travels · Reels, TikTok, Shorts', 'नमुना: आशा ट्राभल्स · रिल, टिकटक, सर्ट्स')} right={<SampleChip />}
+      nav={<BottomNav value={tab} onChange={setTab} accent={C} items={[
+        { id: 'home', icon: 'home', label: tx('Home', 'गृह') }, { id: 'reel', icon: 'film', label: tx('Reel', 'रिल') },
+        { id: 'deals', icon: 'briefcase', label: tx('Deals', 'डिल') }, { id: 'fans', icon: 'heart', label: tx('Fans', 'फ्यान') },
+        { id: 'hub', icon: 'user', label: tx('Hub', 'हब') },
+      ]} />}>
+      {tab === 'home' ? <Home onMake={() => setTab('reel')} /> : tab === 'reel' ? <ReelMaker /> : tab === 'deals' ? <><Deals /><Earnings /><Collabs /></> : tab === 'fans' ? <Fans />
+        : <ModeHub report={[['+3,240 followers, 1.2M views', '+३,२४० फलोअर, १२ लाख भ्यु'], ['Top: Pokhara in Rs. 5,000 (TikTok)', 'उत्कृष्ट: रु. ५,००० मा पोखरा (TikTok)'], ['Rs. 47.4K earned · 1 new brand offer', 'रु. ४७.४ हजार कमाइ · १ नयाँ ब्रान्ड अफर']]} festival={['reel idea, trend, greeting', 'रिल आइडिया, ट्रेन्ड, शुभकामना']} />}
     </Page>
   )
 }
@@ -120,6 +124,8 @@ function ReelMaker() {
           </View>
         ))}
       </Card>
+      <H2>{tx('Thumbnail: pick or test', 'थम्बनेल: छान्नुहोस् वा परीक्षण')}</H2>
+      <ThumbnailTest hook={tx(HOOKS[hook][0], HOOKS[hook][1])} />
       <Card style={{ padding: 14, gap: 6 }}>
         <Text style={{ fontSize: 11, fontWeight: '800', color: Colors.primary }}>✦ {tx('Caption', 'क्याप्सन')}</Text>
         <Text style={{ fontSize: 13.5, color: Colors.ink }}>{tx(HOOKS[hook][0], HOOKS[hook][1])} {tx('Save this for your next trip!', 'अर्को यात्राका लागि सेभ गर्नुहोस्!')}</Text>

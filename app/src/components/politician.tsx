@@ -6,7 +6,9 @@
 import { useState } from 'react'
 import { Pressable, Switch, Text, TextInput, View } from 'react-native'
 
-import { Btn, Card, Chip, H2, Icon, Page, PlatformBadge, SampleChip, Segmented, useT, type Tone } from '@/components/kit'
+import { ModeHub } from '@/components/mode-extras'
+import { Complaints, Events, FakeAlert } from '@/components/politician-extras'
+import { BottomNav, Btn, Card, Chip, H2, Icon, Page, PlatformBadge, SampleChip, Segmented, useT, type Tone } from '@/components/kit'
 import { SpeechClips } from '@/components/speech-clips'
 import { Colors, Type } from '@/constants/theme'
 import { useDemo } from '@/lib/demo'
@@ -34,18 +36,23 @@ const KIND: Record<Kind, [Tone, string, string, string]> = {
 
 export function Politician() {
   const { tx } = useT()
-  const [tab, setTab] = useState<'guard' | 'speech' | 'rules' | 'posts'>('guard')
+  const [tab, setTab] = useState<'guard' | 'speech' | 'gunaso' | 'events' | 'hub'>('guard')
   const [list, setList] = useState(START)
   const [blocked, setBlocked] = useState<string[]>(['hate_page_01', 'bot_nepal_99'])
   return (
-    <Page title={tx('Political figure', 'राजनीतिक व्यक्तित्व')} sub={tx('Sample: Hon. [Name] · Ward 5 page', 'नमुना: माननीय [Name] · वडा ५ पेज')} right={<SampleChip />}>
-      <Segmented value={tab} onChange={setTab} options={[
-        { id: 'guard', label: tx('Comments', 'कमेन्ट') }, { id: 'speech', label: tx('Speech', 'भाषण') },
-        { id: 'rules', label: tx('Filters', 'फिल्टर') }, { id: 'posts', label: tx('Notice', 'सूचना') },
-      ]} />
-      {tab === 'guard' ? <Guard list={list} setList={setList} blocked={blocked} setBlocked={setBlocked} />
+    <Page title={tx('Political figure', 'राजनीतिक व्यक्तित्व')} sub={tx('Sample: Hon. [Name] · Ward 5 page', 'नमुना: माननीय [Name] · वडा ५ पेज')} right={<SampleChip />}
+      nav={<BottomNav value={tab} onChange={setTab} accent={NAVY} items={[
+        { id: 'guard', icon: 'shield', label: tx('Comments', 'कमेन्ट') }, { id: 'speech', icon: 'mic', label: tx('Speech', 'भाषण') },
+        { id: 'gunaso', icon: 'inbox', label: tx('Complaints', 'गुनासो') }, { id: 'events', icon: 'calendar', label: tx('Events', 'कार्यक्रम') },
+        { id: 'hub', icon: 'user', label: tx('Hub', 'हब') },
+      ]} />}>
+      {tab === 'guard' ? <><FakeAlert /><Guard list={list} setList={setList} blocked={blocked} setBlocked={setBlocked} /></>
         : tab === 'speech' ? <SpeechClips />
-        : tab === 'rules' ? <><Rules /><H2>{tx('Blocked accounts', 'ब्लक गरिएका खाता')}</H2><Blocked blocked={blocked} setBlocked={setBlocked} /></> : <Notice />}
+        : tab === 'gunaso' ? <Complaints />
+        : tab === 'events' ? <><Events /><H2>{tx('Notice for approval', 'स्वीकृतिका लागि सूचना')}</H2><Notice /></>
+        : <ModeHub report={[['126 hate comments hidden, 3 accounts blocked', '१२६ घृणा कमेन्ट लुकाइयो, ३ खाता ब्लक'], ['4 new complaints, 1 fixed', '४ नयाँ गुनासो, १ सकियो'], ['Speech clips reached 58K people', 'भाषण क्लिप ५८ हजार मानिसमा पुग्यो']]} festival={['greeting, notice, event', 'शुभकामना, सूचना, कार्यक्रम']}>
+          <H2>{tx('Comment filters', 'कमेन्ट फिल्टर')}</H2><Rules /><H2>{tx('Blocked accounts', 'ब्लक गरिएका खाता')}</H2><Blocked blocked={blocked} setBlocked={setBlocked} />
+        </ModeHub>}
     </Page>
   )
 }

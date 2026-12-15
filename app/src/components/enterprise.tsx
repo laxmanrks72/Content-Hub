@@ -5,7 +5,9 @@
 import { useState } from 'react'
 import { Pressable, Switch, Text, View } from 'react-native'
 
-import { Btn, Card, Chip, Icon, Page, Pill, SampleChip, Segmented, useT, type Tone } from '@/components/kit'
+import { BranchInsights, BranchPhotos, CrisisMode, HotelRooms } from '@/components/enterprise-extras'
+import { ModeHub } from '@/components/mode-extras'
+import { BottomNav, Btn, Card, Chip, Icon, Page, Pill, SampleChip, Segmented, useT, type Tone } from '@/components/kit'
 import { Colors, Type } from '@/constants/theme'
 import { useDemo } from '@/lib/demo'
 
@@ -18,7 +20,7 @@ const STAGES = [
   { en: 'Draft', ne: 'ड्राफ्ट', who: 'Writer agent' }, { en: 'Marketing', ne: 'मार्केटिङ', who: 'Priya S.' },
   { en: 'Compliance', ne: 'कम्प्लायन्स', who: 'Rajan K.' }, { en: 'Head', ne: 'प्रमुख', who: 'Sunita M.' },
 ]
-type Nav = 'overview' | 'approvals' | 'notices' | 'admin'
+type Nav = 'overview' | 'approvals' | 'notices' | 'insights' | 'admin'
 type Org = 'bank' | 'hotel'
 const HOTELS: typeof BRANCHES = [
   ['Kathmandu', 'काठमाडौँ', 11, 1, 'ok'], ['Pokhara Lakeside', 'पोखरा लेकसाइड', 8, 2, 'waiting'], ['Chitwan', 'चितवन', 6, 0, 'ok'],
@@ -42,14 +44,20 @@ export function Enterprise() {
   const [nav, setNav] = useState<Nav>('overview')
   const [org, setOrg] = useState<Org>('bank')
   const o = ORG[org]
+  const hotel = org === 'hotel'
   return (
-    <Page title={o.name} sub={tx(o.sub[0], o.sub[1])} right={<SampleChip />}>
+    <Page title={o.name} sub={tx(o.sub[0], o.sub[1])} right={<SampleChip />}
+      nav={<BottomNav value={nav} onChange={setNav} accent={NAVY} items={[
+        { id: 'overview', icon: 'grid', label: tx('Overview', 'सारांश') }, { id: 'approvals', icon: 'check-square', label: tx('Approvals', 'स्वीकृति') },
+        { id: 'notices', icon: 'volume-2', label: tx('Notices', 'सूचना') }, { id: 'insights', icon: 'bar-chart-2', label: tx('Insights', 'इनसाइट') },
+        { id: 'admin', icon: 'shield', label: tx('Admin', 'एडमिन') },
+      ]} />}>
       <Segmented value={org} onChange={(v) => { setOrg(v); setNav('overview') }} options={[{ id: 'bank', label: tx('Bank', 'बैंक') }, { id: 'hotel', label: tx('Hotel chain', 'होटल चेन') }]} />
-      <Segmented value={nav} onChange={setNav} options={[
-        { id: 'overview', label: tx('Overview', 'सारांश') }, { id: 'approvals', label: tx('Approvals', 'स्वीकृति') },
-        { id: 'notices', label: tx('Notices', 'सूचना') }, { id: 'admin', label: tx('Admin', 'एडमिन') },
-      ]} />
-      {nav === 'overview' ? <Overview key={org} org={org} onOpen={() => setNav('approvals')} /> : nav === 'approvals' ? <ApprovalChain key={org} org={org} /> : nav === 'notices' ? <UrgentNotice key={org} org={org} /> : <Admin />}
+      {nav === 'overview' ? <><Overview key={org} org={org} onOpen={() => setNav('approvals')} />{hotel ? <HotelRooms /> : null}</>
+        : nav === 'approvals' ? <><ApprovalChain key={org} org={org} /><BranchPhotos key={'p' + org} hotel={hotel} /></>
+        : nav === 'notices' ? <><CrisisMode /><UrgentNotice key={org} org={org} /></>
+        : nav === 'insights' ? <BranchInsights hotel={hotel} />
+        : <><Admin /><ModeHub report={hotel ? [['5 hotels reached 172K people', '५ होटलले १,७२,००० मानिसमा पुग्यो'], ['48 booking enquiries from posts', 'पोस्टबाट ४८ बुकिङ सोधपुछ'], ['Lumbini needs more posts', 'लुम्बिनीमा थप पोस्ट चाहिन्छ']] : [['5 branches reached 151K people', '५ शाखाले १,५१,००० मानिसमा पुग्यो'], ['96% posts in compliance', '९६% पोस्ट नियम अनुसार'], ['Nepalgunj: ATM complaints rising', 'नेपालगन्ज: ATM गुनासो बढ्दै']]} festival={hotel ? ['package, greeting, photo', 'प्याकेज, शुभकामना, फोटो'] : ['greeting, holiday notice, offer', 'शुभकामना, बिदा सूचना, अफर']} /></>}
     </Page>
   )
 }

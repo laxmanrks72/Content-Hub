@@ -5,13 +5,14 @@
 import { useState, type ReactNode } from 'react'
 import { Pressable, Switch, Text, View } from 'react-native'
 
-import { Avatar, Btn, Card, Chip, Icon, Page, PlatformBadge, SampleChip, Segmented, useT, type Tone } from '@/components/kit'
+import { FestivalCountdown, ModeHub } from '@/components/mode-extras'
+import { GoogleReviews, Reminders, ViberBroadcast, type ShopType } from '@/components/shop-extras'
+import { Avatar, BottomNav, Btn, Card, Chip, Icon, Page, PlatformBadge, SampleChip, Segmented, useT, type Tone } from '@/components/kit'
 import { PostCanvas } from '@/components/post-canvas'
 import { Colors, Type } from '@/constants/theme'
 import type { Biz, L } from '@/lib/demo-data'
 
 const d = (en: string, ne: string): L => ({ en, ne })
-type ShopType = 'salon' | 'pharmacy' | 'dairy'
 type Shop = {
   biz: Biz; kpis: [string, L, string][]
   posts: { title: L; when: L; p: string[]; chip: 'waiting' | 'approved' | 'posted' }[]
@@ -52,14 +53,22 @@ const brandOf = (b: Biz) => ({ main: b.color, accent: b.accent, bg: '#FBF7F2' })
 export function LocalShop() {
   const { tx } = useT()
   const [type, setType] = useState<ShopType>('salon')
-  const [tab, setTab] = useState<'home' | 'enq' | 'post'>('home')
+  const [tab, setTab] = useState<'home' | 'enq' | 'post' | 'cal' | 'hub'>('home')
   const s = SHOPS[type]
   return (
-    <Page title={tx('Local shop view', 'स्थानीय पसल रूप')} sub={tx('How the app looks for other shops', 'अरू पसलका लागि एप कस्तो देखिन्छ')} right={<SampleChip />}>
+    <Page title={tx('Local shop view', 'स्थानीय पसल रूप')} sub={tx('How the app looks for other shops', 'अरू पसलका लागि एप कस्तो देखिन्छ')} right={<SampleChip />}
+      nav={<BottomNav value={tab} onChange={setTab} items={[
+        { id: 'home', icon: 'home', label: tx('Home', 'गृह') }, { id: 'enq', icon: 'message-circle', label: tx('Enquiries', 'सोधपुछ') },
+        { id: 'post', icon: 'camera', label: tx('Photo→Post', 'फोटो→पोस्ट') }, { id: 'cal', icon: 'calendar', label: tx('Calendar', 'पात्रो') },
+        { id: 'hub', icon: 'user', label: tx('Hub', 'हब') },
+      ]} />}>
       <Segmented value={type} onChange={(v) => { setType(v); setTab('home') }} options={[{ id: 'salon', label: tx('Salon', 'सैलुन') }, { id: 'pharmacy', label: tx('Pharmacy', 'फार्मेसी') }, { id: 'dairy', label: tx('Dairy', 'डेरी') }]} />
       <ShopHeader biz={s.biz} />
-      <Segmented value={tab} onChange={setTab} options={[{ id: 'home', label: tx('Home', 'गृह') }, { id: 'enq', label: tx('Enquiries', 'सोधपुछ') }, { id: 'post', label: tx('Photo → post', 'फोटो → पोस्ट') }]} />
-      {tab === 'home' ? <ShopHome key={type} s={s} type={type} onTab={setTab} /> : tab === 'enq' ? <Enquiries key={type} type={type} /> : <PhotoToPost key={type} s={s} type={type} />}
+      {tab === 'home' ? <><ShopHome key={type} s={s} type={type} onTab={setTab} /><ViberBroadcast key={'v' + type} type={type} /></>
+        : tab === 'enq' ? <><Enquiries key={type} type={type} /><GoogleReviews key={'g' + type} type={type} /></>
+        : tab === 'post' ? <PhotoToPost key={type} s={s} type={type} />
+        : tab === 'cal' ? <><Reminders key={'r' + type} type={type} /><FestivalCountdown what={type === 'salon' ? ['offer, look, booking', 'अफर, लुक, बुकिङ'] : type === 'pharmacy' ? ['opening hours, health tip, greeting', 'खुल्ने समय, स्वास्थ्य टिप, शुभकामना'] : ['sweets order, price, greeting', 'मिठाई अर्डर, मूल्य, शुभकामना']} /></>
+        : <ModeHub report={[['142 people saw your posts (+18%)', '१४२ जनाले पोस्ट हेरे (+१८%)'], ['23 enquiries, 21 answered', '२३ सोधपुछ, २१ को जवाफ'], ['Best post: weekend offer', 'उत्कृष्ट पोस्ट: शनिबारको अफर']]} festival={['offer, greeting, reminder', 'अफर, शुभकामना, सम्झना']} />}
     </Page>
   )
 }
