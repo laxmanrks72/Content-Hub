@@ -386,7 +386,7 @@ export const s = StyleSheet.create({
   card: { backgroundColor: Colors.surface, borderRadius: Radius.lg, borderWidth: 1, borderColor: Colors.line },
   avatar: { borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   seg: { flexDirection: 'row', padding: 4, gap: 4, backgroundColor: Colors.neutralSoft, borderRadius: Radius.md },
-  segBtn: { flex: 1, minHeight: 40, borderRadius: 10, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 5, paddingHorizontal: 4 },
+  segBtn: { flex: 1, minHeight: 40, borderRadius: 10, flexDirection: 'row', flexWrap: 'wrap', alignContent: 'center', alignItems: 'center', justifyContent: 'center', gap: 5, paddingHorizontal: 4 },
   segOn: { backgroundColor: Colors.surface, elevation: 1 },
   count: { minWidth: 20, height: 20, lineHeight: 20, paddingHorizontal: 6, borderRadius: 10, fontSize: 11, fontWeight: '700', textAlign: 'center', overflow: 'hidden' },
   pill: { height: 38, paddingHorizontal: 13, borderRadius: 19, borderWidth: 1, borderColor: Colors.line, backgroundColor: Colors.surface, flexDirection: 'row', alignItems: 'center', gap: 6 },

@@ -188,7 +188,7 @@ export default function Plans() {
             <Text style={[Type.xs, { color: Colors.ink2, flex: 1 }]}>{tx(`You finish in ${m.name}. We never see your PIN or password.`, `${m.name} मै भुक्तानी पूरा गर्नुहुन्छ। हामी तपाईंको PIN वा पासवर्ड देख्दैनौँ।`)}</Text>
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 12, borderWidth: 1, borderStyle: 'dashed', borderColor: Colors.line, paddingHorizontal: 12, paddingVertical: 6 }}>
-            <Switch value={failNext} onValueChange={setFailNext} />
+            <Switch value={failNext} onValueChange={setFailNext} trackColor={{ true: Colors.primary }} thumbColor="#FFFFFF" />
             <Text style={{ fontSize: 11.5, color: Colors.ink2, flex: 1 }}>{tx('Demo only: make this payment fail', 'डेमो मात्र: यो भुक्तानी असफल बनाउनुहोस्')}</Text>
           </View>
           <Btn label={tx(`Pay ${rs(order.amount)} with ${m.name}`, `${m.name} बाट ${rs(order.amount)} तिर्नुहोस्`)} disabled={offline} onPress={pay} style={{ height: 52 }} />

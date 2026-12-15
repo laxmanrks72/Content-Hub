@@ -144,7 +144,7 @@ export default function Home() {
             {[
               [tx('Scheduled', 'तालिकामा'), num(showReal ? scheduled.length + 6 : 6)],
               [tx('Posted today', 'आज पोस्ट'), num(showReal ? postedToday + 2 : 2)],
-              [tx('agents on', 'एजेन्ट चालु'), num('4/4')],
+              [tx('Agents on', 'एजेन्ट चालु'), num('4/4')],
             ].map(([k, v]) => (
               <View key={k} style={styles.stat}>
                 <Text style={{ fontSize: 11, color: 'rgba(255,255,255,0.75)' }} numberOfLines={1}>

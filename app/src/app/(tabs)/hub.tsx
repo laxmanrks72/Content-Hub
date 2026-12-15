@@ -117,7 +117,7 @@ export default function Hub() {
                       <Text style={{ fontSize: 13, fontWeight: '700', color: Colors.ink }}>{t(a.name)}</Text>
                       <Text style={{ fontSize: 11, color: Colors.ink2 }}>{on ? `${tx('Last', 'अघिल्लो')} ${t(a.last)} · ${tx('next', 'अर्को')} ${t(a.next)}` : tx('Off: nothing runs', 'बन्द: केही चल्दैन')}</Text>
                     </View>
-                    <Switch value={on} onValueChange={(v) => setAgents((s) => ({ ...s, [a.id]: v }))} trackColor={{ true: Colors.primary }} accessibilityLabel={t(a.name)} />
+                    <Switch value={on} onValueChange={(v) => setAgents((s) => ({ ...s, [a.id]: v }))} trackColor={{ true: Colors.primary }} thumbColor="#FFFFFF" accessibilityLabel={t(a.name)} />
                   </View>
                   {on ? (
                     <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
@@ -206,6 +206,9 @@ export default function Hub() {
         <Section icon="sliders" title={tx('Try other views', 'अरू रूप हेर्नुहोस्')} sub={tx('Demo switches to see how the app behaves.', 'एप कस्तो देखिन्छ हेर्ने डेमो स्विच।')}>
           <Toggle label={tx('Pretend I am offline', 'इन्टरनेट छैन जस्तो गर्नुहोस्')} value={demo.offline} onChange={demo.setOffline} />
           <Toggle label={tx('Monthly post limit reached', 'मासिक पोस्ट सीमा पुगेको')} value={demo.limitHit} onChange={demo.setLimitHit} />
+          <ViewLink icon="mc:sprout-outline" title={tx('Simple mode', 'सजिलो मोड')} sub={tx('Big text, 3 tabs, voice: for farmers and first-time users', 'ठूलो अक्षर, ३ ट्याब, बोलेर: किसान र नयाँ प्रयोगकर्ताका लागि')} onPress={() => router.push('/simple')} />
+          <ViewLink icon="mc:storefront-outline" title={tx('Local shop', 'स्थानीय पसल')} sub={tx('Salon, pharmacy and dairy versions', 'सैलुन, फार्मेसी र डेरीको रूप')} onPress={() => router.push('/local-shop')} />
+          <ViewLink icon="briefcase" title={tx('Enterprise (bank)', 'इन्टरप्राइज (बैंक)')} sub={tx('Branches, approval chain, urgent notice, admin', 'शाखा, स्वीकृति चेन, तत्काल सूचना, एडमिन')} onPress={() => router.push('/enterprise')} />
         </Section>
 
         <Section icon="user" title={tx('Account', 'खाता')}>
@@ -239,8 +242,23 @@ function Toggle({ label, value, onChange }: { label: string; value: boolean; onC
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: 8 }}>
       <Text style={{ flex: 1, fontSize: 13.5, color: Colors.ink }}>{label}</Text>
-      <Switch value={value} onValueChange={onChange} trackColor={{ true: Colors.primary }} accessibilityLabel={label} />
+      <Switch value={value} onValueChange={onChange} trackColor={{ true: Colors.primary }} thumbColor="#FFFFFF" accessibilityLabel={label} />
     </View>
+  )
+}
+
+function ViewLink({ icon, title, sub, onPress }: { icon: string; title: string; sub: string; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderTopWidth: 1, borderColor: Colors.line }}>
+      <View style={{ width: 38, height: 38, borderRadius: 10, backgroundColor: Colors.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name={icon} size={19} color={Colors.primary} />
+      </View>
+      <View style={{ flex: 1 }}>
+        <Text style={{ fontSize: 14, fontWeight: '700', color: Colors.ink }}>{title}</Text>
+        <Text style={{ fontSize: 11.5, color: Colors.ink2 }}>{sub}</Text>
+      </View>
+      <Icon name="chevron-right" size={18} color={Colors.ink2} />
+    </Pressable>
   )
 }
 

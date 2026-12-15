@@ -175,7 +175,7 @@ export function StoryMaker({ biz, blocked, onDone }: StudioProps) {
       <Field label={tx('Text on the story', 'स्टोरीमा लेख्ने')} value={text} onChange={setText} max={32} placeholder={t(s.head)} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 }}>
         <Text style={{ flex: 1, fontSize: 13, color: Colors.ink }}>{tx('Add a "Book now" link sticker', '"अहिले बुक" लिङ्क स्टिकर थप्नुहोस्')}</Text>
-        <Switch value={link} onValueChange={setLink} trackColor={{ true: Colors.primary }} />
+        <Switch value={link} onValueChange={setLink} trackColor={{ true: Colors.primary }} thumbColor="#FFFFFF" />
       </View>
       <Text style={{ fontSize: 11, color: Colors.ink2 }}>{tx('Stories last 24 hours on Instagram and Facebook.', 'स्टोरी Instagram र Facebook मा २४ घण्टा रहन्छ।')}</Text>
       {blocked ? <Blocked /> : null}
@@ -438,7 +438,7 @@ export function VideoStudio({ biz, blocked, offline, onDone }: StudioProps & { o
           ))}
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Text style={{ flex: 1, fontSize: 13, color: Colors.ink }}>{tx('Cut “umm” and long pauses', '“उम्” र लामो रोकाइ काट्नुहोस्')}</Text>
-            <Switch value={trimFillers} onValueChange={setTrimFillers} trackColor={{ true: Colors.primary }} />
+            <Switch value={trimFillers} onValueChange={setTrimFillers} trackColor={{ true: Colors.primary }} thumbColor="#FFFFFF" />
           </View>
           <Text style={[Type.xs, { color: Colors.ink2 }]}>{tx('AI never changes a face or a voice.', 'AI ले अनुहार वा आवाज कहिल्यै बदल्दैन।')}</Text>
         </Card>
@@ -490,7 +490,7 @@ export function VideoStudio({ biz, blocked, offline, onDone }: StudioProps & { o
           ))}
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Text style={{ flex: 1, fontSize: 13, color: Colors.ink }}>{tx('Lower music when someone speaks', 'बोल्दा संगीत सानो')}</Text>
-            <Switch value={duck} onValueChange={setDuck} trackColor={{ true: Colors.primary }} />
+            <Switch value={duck} onValueChange={setDuck} trackColor={{ true: Colors.primary }} thumbColor="#FFFFFF" />
           </View>
         </Card>
       ) : null}

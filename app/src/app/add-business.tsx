@@ -120,7 +120,7 @@ export default function AddBusiness() {
               {i > 0 ? <Divider /> : null}
               <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 8 }}>
                 <Text style={{ flex: 1, fontSize: 14, color: Colors.ink }}>{label}</Text>
-                <Switch value={on} onValueChange={(v) => setRules((rs) => rs.map((r, j) => (j === i ? [r[0], v] : r)))} />
+                <Switch value={on} onValueChange={(v) => setRules((rs) => rs.map((r, j) => (j === i ? [r[0], v] : r)))} trackColor={{ true: Colors.primary }} thumbColor="#FFFFFF" />
               </View>
             </View>
           ))}
