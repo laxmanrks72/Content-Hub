@@ -52,3 +52,23 @@ Phone provider भित्र **Test phone numbers and OTPs** मा थप्�
    ```
    npx supabase functions deploy meta-start meta-callback --project-ref zirvojnukcpytxuvgvby
    ```
+
+## ७. Team admin page (`admin/`)
+Team को लागि छुट्टै web page: farmer ad review, ad को हप्ताको मूल्य, plans, चाडपर्व (BS + AD पात्रो),
+कालीमाटी मूल्य, templates, user support।
+
+1. SQL Editor मा `migrations/20261218000000_admin.sql` Run।
+2. **Authentication → Users → Add user → Create new user**: team को email र बलियो password,
+   **Auto Confirm User** ✓।
+3. SQL Editor मा त्यो व्यक्तिलाई team मा थप्ने (email आफ्नो राख्ने):
+   ```sql
+   insert into public.team_members (user_id, name, role)
+   select id, 'Rks', 'owner' from auth.users where email = 'TEAM-EMAIL@example.com';
+   ```
+   role: `owner`, `admin` वा `support`।
+4. `admin/index.html` browser मा खोल्ने (वा artifact link) → **Use real data (Supabase)** थिच्ने →
+   त्यही email + password ले login।
+
+`admin/config.js` मा Supabase URL र publishable key छ (web page मा राख्न सुरक्षित)।
+App प्रयोगकर्ताले admin data बदल्न सक्दैनन्: Row Level Security ले `team_members` मा भएकालाई मात्र अनुमति दिन्छ।
+"Open demo data instead" थिचे sample data (यही browser मा मात्र save) देखिन्छ।

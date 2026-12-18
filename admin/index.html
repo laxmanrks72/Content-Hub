@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Content Hub team admin</title>
+<meta name="claude:search" content="A team-only admin panel for the Content Hub app, filled with demo data. Staff review business ads for farmers with a phone preview, set weekly ad prices by area, edit Free, Basic and Pro plan prices per mode, manage templates and sector packs, keep the festival list, look up users for support and enter Kalimati vegetable prices with daily up and down changes. It looks like a polished back-office dashboard with a navy icon sidebar, stat cards, bar charts and approve and reject buttons.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Mukta:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#F4F6F9,#0B111C);--surface:light-dark(#FFFFFF,#131B2A);--ink:light-dark(#0E1726,#E9EDF5);--ink2:light-dark(#5A6478,#9AA4B8);
+--line:light-dark(#E6E9EF,#243046);--primary:light-dark(#2F4FD8,#8199FF);--psoft:light-dark(#EAEEFF,#1C2850);
+--ok:light-dark(#0E7A55,#4CC79A);--oksoft:light-dark(#E5F4EE,#11331F);--warn:light-dark(#8A5300,#F0B35A);--warnsoft:light-dark(#FFF4E0,#372810);
+--bad:light-dark(#C8323A,#FF7A80);--badsoft:light-dark(#FDECEC,#3A191C);--soft:light-dark(#EEF0F4,#1A2333);--side:#14213D;--side2:#1B2B4B;--farm:#2F6B3A;--accent:#E2553A;
+--sh:0 1px 2px rgba(14,23,38,.04),0 6px 18px rgba(14,23,38,.06)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,Mukta,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Plus Jakarta Sans",Mukta,system-ui,sans-serif;margin:0;line-height:1.15;letter-spacing:-.01em}
+h1{font-size:clamp(24px,3vw,32px)}h2{font-size:18px}h3{font-size:15px}
+:lang(ne),.ne{font-family:Mukta,Inter,sans-serif}
+a{color:var(--primary)}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-height:42px;width:100%;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--primary);box-shadow:0 0 0 3px var(--psoft)}
+textarea{min-height:80px;resize:vertical}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+button{cursor:pointer;border:0;border-radius:10px;padding:9px 14px;min-height:42px;font-weight:600;background:var(--soft);display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:transform .1s,filter .15s,background .15s}
+button:hover{filter:brightness(.96)}button:active{transform:scale(.97)}
+.b-pri{background:var(--primary);color:light-dark(#fff,#0B1330)}.b-ok{background:var(--ok);color:light-dark(#fff,#06231A)}.b-bad{background:var(--badsoft);color:var(--bad)}.b-ghost{background:var(--surface);border:1px solid var(--line)}
+.b-sm{min-height:36px;padding:6px 11px;font-size:13px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr{transition:background .12s}tbody tr:hover{background:var(--soft)}
+th{font-size:12.5px;color:var(--ink2);font-weight:600;background:var(--bg)}th:first-child{border-radius:10px 0 0 10px}th:last-child{border-radius:0 10px 10px 0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.muted{color:var(--ink2)}.sm{font-size:13px}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:12.5px;font-weight:600;background:var(--soft);white-space:nowrap}
+.chip::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.8}
+.c-ok{background:var(--oksoft);color:var(--ok)}.c-warn{background:var(--warnsoft);color:var(--warn)}.c-bad{background:var(--badsoft);color:var(--bad)}.c-pri{background:var(--psoft);color:var(--primary)}
+.demo{display:inline-block;font-size:11.5px;font-weight:700;color:var(--warn);background:var(--warnsoft);padding:2px 8px;border-radius:6px;vertical-align:middle}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--sh)}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.g2{grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr))}
+.g32{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+@media(max-width:1000px){.g32{grid-template-columns:1fr}}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none}
+.ico svg.i{width:21px;height:21px}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;flex:none;font-size:15px}
+/* login */
+#login{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+#login .brand{background:radial-gradient(circle at 20% 15%,#2F4FD8 0,transparent 45%),radial-gradient(circle at 85% 90%,#E2553A55 0,transparent 40%),var(--side);color:#fff;padding:clamp(28px,5vw,64px);display:flex;flex-direction:column;justify-content:space-between;gap:30px}
+#login .brand h1{font-size:clamp(30px,4vw,48px);line-height:1.05;max-width:12ch}
+#login .brand p{color:#B9C6E4;max-width:42ch;font-size:16px}
+.mock{display:grid;gap:10px;max-width:420px}
+.mock div{background:#ffffff12;border:1px solid #ffffff1f;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:12px;backdrop-filter:blur(4px)}
+.mock b{font-size:14px}.mock small{display:block;color:#A9B7D8}
+#login .formside{display:grid;place-items:center;padding:24px;background:var(--surface)}
+#login form{width:min(400px,100%)}
+#login label{display:block;font-size:13px;font-weight:600;margin:16px 0 6px}
+@media(max-width:820px){#login{grid-template-columns:1fr}#login .mock{display:none}#login .brand{padding:28px 22px}}
+/* shell */
+#app{display:none;min-height:100vh;grid-template-columns:252px minmax(0,1fr)}
+aside{background:linear-gradient(180deg,var(--side2),var(--side));color:#DDE4F2;padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column}
+aside .logo{display:flex;align-items:center;gap:10px;font:800 17px "Plus Jakarta Sans",sans-serif;color:#fff;padding:4px 8px 18px}
+aside .logo .mark{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#2F4FD8,#E2553A);display:grid;place-items:center}
+aside .logo small{display:block;font:500 12px Inter,sans-serif;color:#9FB0D2}
+aside .grp{font-size:11.5px;color:#7F90B5;font-weight:600;padding:14px 12px 6px}
+aside nav a{display:flex;gap:11px;align-items:center;color:#C9D3EA;text-decoration:none;padding:9px 12px;border-radius:10px;font-weight:500;min-height:42px;transition:background .15s,color .15s}
+aside nav a:hover{background:#ffffff12;color:#fff}aside nav a.on{background:#fff;color:var(--side);font-weight:700;box-shadow:0 4px 14px #0003}
+aside nav a .cnt{margin-left:auto;background:var(--accent);color:#fff;font-size:12px;border-radius:99px;padding:0 7px;font-weight:700;line-height:20px}
+aside .who{margin-top:auto;padding:12px;border-radius:14px;background:#ffffff0d;display:flex;gap:10px;align-items:center;font-size:13px;color:#C9D3EA}
+aside .who .av{width:36px;height:36px;font-size:13px;background:var(--accent)}
+aside .who button{margin-left:auto;background:transparent;color:#C9D3EA;padding:6px;min-height:36px}
+.topbar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:10px clamp(16px,3vw,36px);display:flex;gap:12px;align-items:center}
+.topbar .srch{position:relative;max-width:380px;flex:1}
+.topbar .srch svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--ink2)}
+.topbar .srch input{padding-left:36px;background:var(--surface)}
+.topbar .bell{position:relative;background:var(--surface);border:1px solid var(--line);width:42px;padding:0}
+.topbar .bell i{position:absolute;top:7px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+main{padding:24px clamp(16px,3vw,40px) 60px;width:100%}
+.head{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:20px}
+.head p{margin:6px 0 0;max-width:70ch}
+.stat{display:flex;flex-direction:column;gap:12px;text-decoration:none;color:inherit;transition:transform .15s,box-shadow .15s}
+a.stat:hover{transform:translateY(-2px)}
+.stat b{display:block;font:800 30px/1 "Plus Jakarta Sans",sans-serif}
+.delta{font-size:12.5px;font-weight:600}
+.bar{height:9px;border-radius:99px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;border-radius:99px;background:var(--primary)}
+.cols{display:flex;align-items:flex-end;gap:clamp(6px,1.4vw,14px);height:190px;padding-top:24px}
+.cols div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.cols span.v{font-size:11.5px;color:var(--ink2);font-weight:600;white-space:nowrap}
+.cols i{display:block;width:100%;max-width:44px;border-radius:8px 8px 4px 4px;background:var(--psoft);min-height:4px}
+.cols div.now i{background:var(--primary)}.cols div.now span.v{color:var(--primary)}
+.cols small{font-size:11.5px;color:var(--ink2)}
+.tabs{display:inline-flex;gap:4px;flex-wrap:wrap;margin-bottom:16px;background:var(--surface);border:1px solid var(--line);padding:4px;border-radius:12px}
+.tabs button{background:transparent;min-height:38px}.tabs button.on{background:var(--ink);color:var(--bg)}
+.price-in{width:110px;text-align:right}
+/* ad card */
+.adcard{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:22px}
+@media(max-width:760px){.adcard{grid-template-columns:1fr}.phone{margin:auto}}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:14px}
+.facts>div{background:var(--bg);border-radius:12px;padding:10px 12px}
+.facts .k{font-size:12px;color:var(--ink2)}
+.phone{width:250px;border-radius:30px;background:#0E1726;border:1px solid #ffffff22;padding:9px;box-shadow:0 12px 30px #0E172633}
+.phone .scr{background:#F6F3EC;border-radius:23px;overflow:hidden;color:#1E2A1F;min-height:330px}
+.phone .bar1{background:var(--farm);color:#fff;padding:14px 14px 12px;font:700 15px Mukta,sans-serif}
+.phone .bar1 small{display:block;font-weight:400;opacity:.85;font-size:12px}
+.phone .ad{margin:12px;background:#fff;border-radius:16px;padding:12px;border:2px solid #E8D9A8}
+.phone .ad .sp1{font:700 11px Inter,sans-serif;color:#8A5300;background:#FFF4E0;padding:2px 7px;border-radius:6px;display:inline-block}
+.phone .ad p{font:600 17px/1.45 Mukta,sans-serif;margin:8px 0 10px}
+.phone .call{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--farm);color:#fff;border-radius:12px;padding:11px;font:700 16px Mukta,sans-serif}
+.phone .other{margin:0 12px 12px;background:#fff;border-radius:14px;height:54px;opacity:.6}
+.note .demo{flex:none}.note svg{flex:none}.note{font-size:13px;padding:10px 12px;border-radius:12px;margin:14px 0 0;display:flex;gap:8px;align-items:flex-start}
+/* price cards */
+.pc{position:relative;overflow:hidden}
+.pc .big{font:800 34px/1 "Plus Jakarta Sans",sans-serif;margin:14px 0 4px}
+.pc .dots{display:flex;gap:4px;margin-top:12px}.pc .dots i{height:6px;flex:1;border-radius:9px;background:var(--soft)}.pc .dots i.f{background:var(--primary)}
+/* plans */
+.tier{border-radius:14px;padding:16px;border:1px solid var(--line);background:var(--bg)}
+.tier.pro{background:linear-gradient(160deg,var(--psoft),var(--bg))}
+/* festivals */
+.hero{background:linear-gradient(120deg,#7B2D5B,#E2553A);color:#fff;border:0}
+.hero{padding:12px 20px}.hero .cd{font:800 34px/1 "Plus Jakarta Sans",sans-serif}
+.tl{position:relative;padding-left:26px}
+.tl::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.tl .it{position:relative;display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:12px 14px;border-radius:14px;margin-bottom:8px;background:var(--surface);border:1px solid var(--line)}
+.tl .it::before{content:"";position:absolute;left:-23px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--surface);border:3px solid var(--primary)}
+.tl .it.off{opacity:.55}.tl .it.off::before{border-color:var(--ink2)}.tl .it.past::before{border-color:var(--line)}
+.dt{width:56px;text-align:center;border-radius:12px;background:var(--psoft);color:var(--primary);padding:6px 0;line-height:1.1;flex:none}
+.dt b{display:block;font:800 20px "Plus Jakarta Sans",sans-serif}.dt small{font-size:11.5px;font-weight:600}
+.sw{position:relative;width:46px;height:26px;flex:none}.sw input{opacity:0;position:absolute;inset:0;margin:0;cursor:pointer;min-height:0;z-index:1}
+.sw span{position:absolute;inset:0;border-radius:99px;background:var(--line);transition:background .15s}
+.sw span::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 3px #0003}
+.sw input:checked+span{background:var(--ok)}.sw input:checked+span::after{transform:translateX(20px)}
+.sw input:focus-visible+span{outline:2px solid var(--primary);outline-offset:2px}
+/* calendar */
+.fgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:1100px){.fgrid{grid-template-columns:1fr}.fgrid>.card{position:static!important}}
+.tl .it>.sp{flex:1 1 150px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:14px}
+.cal .wd{font-size:12px;font-weight:600;color:var(--ink2);text-align:center;padding:4px 0}.cal .wd.sat{color:var(--bad)}
+.cal .d{position:relative;min-height:clamp(58px,7vw,96px);border-radius:12px;background:var(--bg);border:1px solid transparent;padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:border-color .15s,background .15s;outline-offset:2px}
+.cal .d:hover{border-color:var(--primary)}
+.cal .d .alt{position:absolute;top:5px;right:7px;font-size:11px;color:var(--ink2);font-weight:500;white-space:nowrap}
+.cal .d .bsm{position:absolute;top:4px;left:7px;font:600 11px Mukta,sans-serif;color:var(--primary)}
+.cal .d .n{font:700 clamp(18px,2.1vw,28px)/1 Mukta,Inter,sans-serif}.cal .d .n.en{font-family:'Plus Jakarta Sans',Inter,sans-serif;font-size:clamp(16px,1.9vw,25px)}.cal .d .alt [lang=ne]{font:600 12px Mukta,sans-serif}
+.cal .d.sat .n{color:var(--bad)}.cal .d.out{opacity:.35}
+.cal .d.today{background:var(--psoft);border-color:var(--primary)}.cal .d.today .n{color:var(--primary)}
+.cal .d.fest{background:linear-gradient(160deg,#E2553A14,#7B2D5B12)}
+.cal .dots{position:absolute;bottom:6px;left:0;right:0;display:flex;justify-content:center;gap:5px;min-height:10px}
+.cal .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--surface);transition:transform .15s}
+.cal .d.fest:hover,.cal .d.fest:focus-visible{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 18px #E2553A26}.cal .d.fest:hover .dot{transform:scale(1.3)}.cal .d{transition:border-color .15s,background .15s,transform .15s,box-shadow .15s}.cal .dot.off{background:var(--ink2)}
+.cal .wd{font-family:Mukta,Inter,sans-serif}
+#tip{position:fixed;z-index:20;width:260px;background:var(--surface);color:var(--ink);border-radius:16px;box-shadow:0 18px 40px #0E172633,0 2px 6px #0E17261a;overflow:hidden;pointer-events:none;opacity:0;transform:translateY(6px) scale(.97);transition:opacity .15s,transform .15s;border:1px solid var(--line)}
+#tip.on{opacity:1;transform:none}
+#tip .th{background:linear-gradient(120deg,#7B2D5B,#E2553A);color:#fff;padding:12px 14px}
+#tip .th b{display:block;font:700 17px "Plus Jakarta Sans",sans-serif}#tip .th span{font:500 14px Mukta,sans-serif;opacity:.9}
+#tip .tb+.th{border-top:1px solid var(--line)}#tip .tb{padding:10px 14px 12px;display:grid;gap:6px;font-size:13px}
+#tip .tb div{display:flex;gap:8px;align-items:center}#tip .tb svg{color:var(--ink2);width:16px;height:16px}
+#tip::after{content:"";position:absolute;left:var(--ax,50%);width:12px;height:12px;background:var(--surface);transform:translateX(-50%) rotate(45deg);bottom:-6px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+#tip.below::after{bottom:auto;top:-6px;background:#7B2D5B;border:0}
+@media(max-width:600px){.calt{flex-basis:100%}.cal .d .alt{font-size:9.5px;top:3px;right:4px}.cal .d .bsm{display:none}.cal{gap:3px}.cal .dot{width:7px;height:7px}.cal .dots{bottom:4px;gap:3px}}
+.tl .it.hl{border-color:var(--primary);box-shadow:0 0 0 3px var(--psoft)}
+@media(min-width:1101px) and (min-height:640px){
+ #app.flock{height:100vh;overflow:hidden}
+ #app.flock>div{display:flex;flex-direction:column;height:100vh;min-height:0}
+ #app.flock main{flex:1;min-height:0;display:flex;flex-direction:column;padding-bottom:18px}
+ #app.flock .head{margin-bottom:12px}
+ #app.flock .fgrid{flex:1;min-height:0;align-items:stretch}
+ #app.flock .calcard{display:flex;flex-direction:column;min-height:0}
+ #app.flock .cal{flex:1;min-height:0;grid-template-rows:auto;grid-auto-rows:minmax(0,1fr)}
+ #app.flock .cal .d{min-height:0}
+ #app.flock .tl{overflow-y:auto;min-height:0;padding:2px 8px 2px 26px;scrollbar-width:thin;overscroll-behavior:contain}
+}
+.fhero{display:flex;gap:14px;align-items:stretch;margin-bottom:14px}.fhero .hero{flex:1;margin:0}.fhero .addf{flex:none;padding:0 22px;border-radius:18px;font-size:15px;box-shadow:var(--sh)}
+@media(max-width:600px){.fhero{flex-direction:column}.fhero .addf{min-height:48px}}
+.calfoot{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.live .demo{display:none}
+/* kalimati */
+.up{color:var(--bad);font-weight:600}.dn{color:var(--ok);font-weight:600}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 10px 10px 16px;border-radius:14px;font-weight:600;z-index:9;max-width:92vw;display:flex;gap:12px;align-items:center;pointer-events:none;transition:opacity .2s,transform .2s;box-shadow:0 10px 30px #0004}
+.toast.on{opacity:1;transform:translateX(-50%);pointer-events:auto}
+.toast button{background:transparent;color:var(--bg);border:1px solid color-mix(in srgb,var(--bg) 40%,transparent);min-height:34px;padding:4px 12px}
+dialog{border:0;border-radius:18px;padding:22px;width:min(480px,92vw);background:var(--surface);color:var(--ink);box-shadow:0 20px 50px #0005}
+dialog::backdrop{background:#0B111Ccc;backdrop-filter:blur(2px)}
+.fade{animation:fd .25s ease-out}@keyframes fd{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(max-width:900px){
+ #app{grid-template-columns:1fr}
+ aside{position:static;height:auto;padding:10px;flex-direction:column}
+ aside nav{display:flex;overflow-x:auto;gap:4px;scrollbar-width:none}aside nav a{flex:none}
+ aside .grp,aside .who{display:none}aside .logo{padding:4px 6px 8px}
+ .topbar{position:static}
+}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--ink2);font-size:12px}.stack td:empty{display:none}.topbar .bell,#today{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<section id="login">
+ <div class="brand">
+  <div class="row" style="gap:12px"><span style="width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#2F4FD8,#E2553A);display:grid;place-items:center"><svg class="i" viewBox="0 0 24 24" style="color:#fff"><path d="M4 6h16M4 12h10M4 18h7"/></svg></span><b style="font:800 18px 'Plus Jakarta Sans',sans-serif">Content Hub</b></div>
+  <div>
+   <h1>Team admin for Content Hub</h1>
+   <p>Review farmer ads, set prices, keep festivals and market prices fresh, and help users. All in one place.</p>
+  </div>
+  <div class="mock">
+   <div><svg class="i" viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8z"/></svg><span><b>3 ads waiting</b><small>Agrovet, seeds, tractor hire</small></span></div>
+   <div><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg><span><b>Kalimati prices</b><small>Tomato, potato, onion and 15 more</small></span></div>
+   <div><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span><b>Next festival</b><small>Christmas, then Tamu Lhosar</small></span></div>
+  </div>
+ </div>
+ <div class="formside">
+  <form id="loginForm">
+   <h2 style="font-size:24px">Log in</h2>
+   <p class="muted" style="margin:6px 0 0">Team only. App users cannot log in here.</p>
+   <label for="lEmail">Team email</label>
+   <input id="lEmail" type="email" autocomplete="username" placeholder="name@contenthub.np" required>
+   <label for="lCode" id="lCodeL">Login code</label>
+   <input id="lCode" type="password" inputmode="numeric" autocomplete="current-password" placeholder="6-digit code" required>
+   <p id="lErr" class="sm" style="color:var(--bad);min-height:20px;margin:8px 0 0"></p>
+   <button class="b-pri" style="width:100%;margin-top:4px;min-height:48px">Log in</button>
+   <button type="button" class="b-ghost" id="modeSw" style="width:100%;margin-top:10px;display:none"></button>
+   <div class="note" id="demoNote" style="background:var(--warnsoft);color:var(--warn)"><span class="demo" style="background:#fff8">DEMO</span><span>Use <b>admin@contenthub.np</b> with code <b>123456</b>. The real app will use phone OTP or Google sign-in for team accounts only.</span></div>
+  </form>
+ </div>
+</section>
+
+<div id="app">
+ <aside>
+  <div class="logo"><span class="mark"><svg class="i" viewBox="0 0 24 24" style="color:#fff"><path d="M4 6h16M4 12h10M4 18h7"/></svg></span><span>Content Hub<small>Team admin</small></span></div>
+  <nav id="nav"></nav>
+  <div class="who"><span class="av" id="whoAv"></span><span><b id="whoName" style="color:#fff"></b><br><span id="whoRole"></span></span><button id="logout" aria-label="Log out" title="Log out"><svg class="i" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
+ </aside>
+ <div>
+  <div class="topbar">
+   <div class="srch"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="topQ" type="search" placeholder="Find a user by name or phone" aria-label="Find a user"></div>
+   <span class="sp"></span>
+   <span class="sm muted" id="today"></span>
+   <button class="bell" id="bell" aria-label="Ads waiting"><svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><i id="bellDot"></i></button>
+  </div>
+  <main id="main"></main>
+ </div>
+</div>
+
+<dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
+<div id="tip" role="tooltip"></div>
+<div class="toast" id="toast" role="status"><span id="toastT"></span><button id="toastUndo" type="button">Undo</button></div>
+
+<script src="nepdate.global.js"></script>
+<script src="supabase.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const KEY='ch-admin-demo-v1';
+const rs=n=>'Rs '+Number(n||0).toLocaleString('en-IN');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const P={
+ home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+ ad:'<path d="M3 11l18-8-8 18-2-8z"/>',
+ tag:'<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+ card:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
+ grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+ cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+ chart:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
+ coin:'<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .9-3 2s1.3 1.7 3 2 3 .9 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v2M12 16v2"/>',
+ alert:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17.5v.5"/>',
+ check:'<path d="M20 6 9 17l-5-5"/>',
+ x:'<path d="M18 6 6 18M6 6l12 12"/>',
+ edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+ phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ map:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
+ up:'<path d="M7 17 17 7M8 7h9v9"/>',dn:'<path d="M7 7l10 10M17 8v9H8"/>',
+ leaf:'<path d="M11 20A7 7 0 0 1 4 13c0-6 7-10 16-10 0 9-4 16-10 16"/><path d="M4 21c3-4 6-7 10-9"/>'
+};
+const ic=(n,st='')=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true" ${st?`style="${st}"`:''}>${P[n]||''}</svg>`;
+const AVC=['#2F4FD8','#0E7A55','#7B2D5B','#E2553A','#0F766E','#8A5300'];
+const avatar=(name,i)=>`<span class="av" style="background:${AVC[i%AVC.length]}">${esc(name.split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase())}</span>`;
+
+const TEAM=[{email:'admin@contenthub.np',code:'123456',name:'Rks',role:'Owner'},{email:'support@contenthub.np',code:'654321',name:'Support desk',role:'Support'}];
+// Weekly farmer-ad income, last 8 weeks (demo)
+const WEEKS=[['Oct 26',1700],['Nov 2',2400],['Nov 9',2000],['Nov 16',3700],['Nov 23',3300],['Nov 30',4600],['Dec 7',5000]];
+
+const SEED=()=>({
+ adPrices:[
+  {id:'palika',name:'One palika',ne:'एउटा पालिका',price:300,reach:'~3,000 farmers'},
+  {id:'district',name:'One district',ne:'एउटा जिल्ला',price:700,reach:'~25,000 farmers'},
+  {id:'province',name:'One province',ne:'एउटा प्रदेश',price:2000,reach:'~1.5 lakh farmers'},
+  {id:'nepal',name:'All Nepal',ne:'सम्पूर्ण नेपाल',price:5000,reach:'all farmers'}],
+ ads:[
+  {id:1,biz:'Shree Ganesh Agrovet',owner:'Hari Thapa',phone:'98XXXXXX11',scope:'district',area:'Chitwan',weeks:2,crops:'Tomato, cauliflower',season:'Winter',status:'pending',sent:'Today 9:40 AM',text:'टमाटरमा डढुवा रोग लाग्यो? हाम्रो पसलमा सही औषधि र सल्लाह पाइन्छ। फोन: ९८XXXXXX११ — श्री गणेश एग्रोभेट, भरतपुर'},
+  {id:2,biz:'Himal Seeds Pvt Ltd',owner:'Sita Gurung',phone:'98XXXXXX22',scope:'province',area:'Gandaki',weeks:1,crops:'Maize, mustard',season:'Spring',status:'pending',sent:'Today 8:15 AM',text:'वसन्त याममा लगाउने मकैको राम्रो बीउ आयो। ५ केजी किन्दा १ केजी थप। फोन: ९८XXXXXX२२'},
+  {id:3,biz:'Kisan Tractor Sewa',owner:'Ram Yadav',phone:'98XXXXXX33',scope:'palika',area:'Janakpur Sub-metro',weeks:4,crops:'Rice, wheat',season:'Winter',status:'pending',sent:'Yesterday 4:20 PM',text:'१००% उत्पादन बढ्ने ग्यारेन्टी! हाम्रो ट्र्याक्टर भाडामा लिनुहोस्। फोन: ९८XXXXXX३३',flag:'Claims "100% more harvest guaranteed". Ask to remove the promise.'},
+  {id:4,biz:'Green Valley Agrovet',owner:'Bimala KC',phone:'98XXXXXX44',scope:'district',area:'Kaski',weeks:3,crops:'Vegetables',season:'Winter',status:'live',sent:'Dec 15',text:'तरकारी खेतीका लागि मल, बीउ र विषादी एकै ठाउँमा। फोन: ९८XXXXXX४४'},
+  {id:5,biz:'Nepal Drip Irrigation',owner:'Prakash Shah',phone:'98XXXXXX55',scope:'nepal',area:'All Nepal',weeks:1,crops:'All crops',season:'All',status:'live',sent:'Dec 14',text:'थोपा सिँचाइ सेट जडान सहित। पानी कम, उब्जनी धेरै। फोन: ९८XXXXXX५५'},
+  {id:6,biz:'Quick Loan Cash',owner:'Unknown',phone:'98XXXXXX66',scope:'nepal',area:'All Nepal',weeks:2,crops:'-',season:'-',status:'rejected',sent:'Dec 13',text:'बिना धितो तुरुन्त ऋण!',reason:'Not a farming business. Loan ads are not allowed.'}],
+ plans:[
+  {mode:'Farmer',free:0,basic:null,pro:null,note:'Free only'},
+  {mode:'Business (SME)',free:0,basic:499,pro:1499},
+  {mode:'Content creator',free:0,basic:299,pro:799},
+  {mode:'Agency',free:0,basic:1999,pro:4999},
+  {mode:'Enterprise',free:0,basic:9999,pro:24999},
+  {mode:'Public figure',free:0,basic:999,pro:2999}],
+ planLimits:{free:'10 posts / month, 1 page',basic:'60 posts / month, 3 pages, AI captions',pro:'Unlimited posts, 10 pages, video studio, team'},
+ templates:[
+  {id:1,name:'Dashain offer card',kind:'Template',sector:'Retail',uses:412,status:'live'},
+  {id:2,name:'Tihar sale carousel',kind:'Template',sector:'Retail',uses:288,status:'live'},
+  {id:3,name:'IPO opens today',kind:'Template',sector:'Finance',uses:160,status:'live'},
+  {id:4,name:'Today\'s menu story',kind:'Template',sector:'Food & hospitality',uses:96,status:'live'},
+  {id:5,name:'Farmer sell post (big text)',kind:'Template',sector:'Farmer',uses:530,status:'live'},
+  {id:6,name:'Clinic appointment reminder',kind:'Template',sector:'Service & appointments',uses:0,status:'draft'},
+  {id:7,name:'Salon & beauty pack',kind:'Sector pack',sector:'Service & appointments',uses:58,status:'live',items:18},
+  {id:8,name:'Restaurant & cafe pack',kind:'Sector pack',sector:'Food & hospitality',uses:41,status:'live',items:22},
+  {id:9,name:'Agrovet pack',kind:'Sector pack',sector:'Farmer',uses:12,status:'draft',items:14},
+  {id:10,name:'Bank & insurance pack',kind:'Sector pack',sector:'Enterprise',uses:3,status:'draft',items:20}],
+ festivals:[
+  {id:1,date:'2026-12-25',name:'Christmas',ne:'क्रिसमस',on:true},
+  {id:2,date:'2026-12-30',name:'Tamu Lhosar',ne:'तमु ल्होसार',on:true},
+  {id:3,date:'2027-01-11',name:'Prithvi Jayanti',ne:'पृथ्वी जयन्ती',on:true},
+  {id:4,date:'2027-01-15',name:'Maghe Sankranti',ne:'माघे संक्रान्ति',on:true},
+  {id:5,date:'2027-02-07',name:'Sonam Lhosar',ne:'सोनाम ल्होसार',on:true},
+  {id:6,date:'2027-02-19',name:'Democracy Day',ne:'प्रजातन्त्र दिवस',on:true},
+  {id:7,date:'2027-03-06',name:'Maha Shivaratri',ne:'महाशिवरात्री',on:true},
+  {id:8,date:'2027-03-08',name:'Gyalpo Lhosar',ne:'ग्याल्पो ल्होसार',on:false},
+  {id:9,date:'2027-03-21',name:'Fagu Purnima (Holi)',ne:'फागु पूर्णिमा',on:true},
+  {id:10,date:'2027-04-14',name:'Nepali New Year 2084',ne:'नयाँ वर्ष २०८४',on:true}],
+ users:[
+  {id:'U-1041',name:'Tara Shrestha',phone:'9841XXXX01',mode:'Business (SME)',plan:'Basic',biz:'Tara Beauty Salon',joined:'Dec 12',posts:34,issue:'Facebook page shows "token expired"'},
+  {id:'U-1042',name:'Laxman K.',phone:'9851XXXX02',mode:'Agency',plan:'Pro',biz:'4 businesses',joined:'Dec 10',posts:121,issue:''},
+  {id:'U-1043',name:'Hira Chaudhary',phone:'9811XXXX03',mode:'Farmer',plan:'Free',biz:'Hariyali Krishi Firm',joined:'Dec 15',posts:6,issue:'Voice post not saving'},
+  {id:'U-1044',name:'Anil Gurung',phone:'9806XXXX04',mode:'Content creator',plan:'Free',biz:'Anil Vlogs',joined:'Dec 16',posts:9,issue:''},
+  {id:'U-1045',name:'Hari Thapa',phone:'98XXXXXX11',mode:'Business (SME)',plan:'Basic',biz:'Shree Ganesh Agrovet',joined:'Dec 11',posts:18,issue:''},
+  {id:'U-1046',name:'Example Bank Ltd',phone:'01-XXXXXXX',mode:'Enterprise',plan:'Pro',biz:'Bank, 12 branches',joined:'Dec 9',posts:77,issue:'Needs 2 more approver seats'}],
+ kalimati:{date:'2026-12-18',rows:[
+  ['Tomato big (local)','kg',60,70,62],['Tomato small (local)','kg',40,50,48],['Potato red','kg',45,50,47],['Onion dry (Indian)','kg',75,80,75],
+  ['Cauliflower (local)','kg',40,50,52],['Cabbage (local)','kg',25,30,25],['Carrot (local)','kg',50,60,52],['Radish white (local)','kg',20,25,23],
+  ['Green chilli','kg',90,100,88],['Garlic dry (Chinese)','kg',200,210,205],['Ginger','kg',90,100,95],['Cucumber (local)','kg',60,70,58],
+  ['Brinjal long','kg',50,60,58],['Pea green','kg',90,100,92],['Mustard leaf','kg',40,50,42],['Banana','dozen',140,150,145],['Apple (Fuji)','kg',260,280,270],['Lemon','kg',140,150,140]].map((r,i)=>({id:i+1,item:r[0],unit:r[1],min:r[2],max:r[3],prev:r[4]}))},
+ log:[]
+});
+
+let S,me=null,view='dashboard',adTab='pending',q='',tplTab='all',undo=null,calY=new Date().getFullYear(),calM=new Date().getMonth();
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const CFG=window.CH_CONFIG||{},HAS_LIVE=!!(CFG.url&&CFG.key&&window.supabase);let forceDemo=false;try{forceDemo=localStorage.getItem('ch-admin-mode')!=='live'}catch(e){forceDemo=true}
+const LIVE=HAS_LIVE&&!forceDemo;
+const sb=LIVE?window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ch-admin-auth'}}):null;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.adPrices)S=SEED();
+{const sd=SEED();S.kalimati.rows.forEach(r=>{if(r.prev==null){const m=sd.kalimati.rows.find(x=>x.item===r.item);if(m)r.prev=m.prev}})}
+try{me=JSON.parse(sessionStorage.getItem(KEY+'-me'))}catch(e){}
+const save=()=>{if(LIVE){clearTimeout(save.h);save.h=setTimeout(sync,250);return}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const logit=t=>{if(LIVE)sb.from('admin_log').insert({t,by_name:me?.name||''}).then(({error})=>error&&console.warn(error));S.log.unshift({t,at:new Date().toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),by:me?.name||'-'});S.log=S.log.slice(0,40);save()};
+const toast=(t,u)=>{$('toastT').textContent=t;undo=u||null;$('toastUndo').style.display=u?'':'none';const e=$('toast');e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>{e.classList.remove('on');undo=null},u?6000:2400)};
+const priceOf=id=>S.adPrices.find(p=>p.id===id);
+const wkPrice=a=>a.price??priceOf(a.scope)?.price??0;
+const adTotal=a=>wkPrice(a)*a.weeks;
+const today0=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const daysTo=s=>Math.round((new Date(s+'T00:00')-today0())/864e5);
+
+const VIEWS=[['Daily work'],['dashboard','Overview','home'],['ads','Ad review','ad'],['support','User support','user'],['kalimati','Kalimati prices','chart'],['Settings'],['ad-prices','Ad prices','tag'],['plans','Plans & prices','card'],['templates','Templates & packs','grid'],['festivals','Festivals','cal']];
+
+function nav(){
+ const pend=S.ads.filter(a=>a.status==='pending').length;
+ $('nav').innerHTML=VIEWS.map(([id,l,i])=>l?`<a href="#${id}" class="${view===id?'on':''}" ${view===id?'aria-current="page"':''}>${ic(i)}<span>${l}</span>${id==='ads'&&pend?`<span class="cnt">${pend}</span>`:''}</a>`:`<div class="grp">${id}</div>`).join('');
+ $('bellDot').style.display=pend?'':'none';
+}
+const head=(t,sub,extra='')=>`<div class="head"><div class="sp"><h1>${t}</h1>${sub?`<p class="muted">${sub}</p>`:''}</div>${extra}</div>`;
+const statusChip=s=>({pending:'<span class="chip c-warn">Waiting</span>',live:'<span class="chip c-ok">Live</span>',rejected:'<span class="chip c-bad">Rejected</span>',changes:'<span class="chip c-pri">Changes asked</span>',draft:'<span class="chip">Draft</span>'}[s]||esc(s));
+const greet=()=>{const h=new Date().getHours();return h<12?'Good morning':h<17?'Good afternoon':'Good evening'};
+
+const R={
+dashboard(){
+ const pend=S.ads.filter(a=>a.status==='pending'),live=S.ads.filter(a=>a.status==='live');
+ const wk=live.reduce((s,a)=>s+wkPrice(a),0);
+ const hist=[...WEEKS,['Now',wk]],hm=Math.max(...hist.map(h=>h[1]),1);
+ const prev=WEEKS[WEEKS.length-1][1],dd=prev?Math.round((wk-prev)/prev*100):0;
+ const byArea=S.adPrices.map(p=>[p.name,S.ads.filter(a=>a.scope===p.id&&a.status!=='rejected').length]);const am=Math.max(...byArea.map(x=>x[1]),1);
+ const modes={};S.users.forEach(u=>modes[u.mode]=(modes[u.mode]||0)+1);if(!S.users.length)modes['No users yet']=0;
+ const next=[...S.festivals].filter(f=>f.on&&daysTo(f.date)>=0).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3);
+ const issues=S.users.filter(u=>u.issue).length;
+ const st=(href,icon,bg,fg,label,val,sub)=>`<a ${href?`href="#${href}"`:''} class="card stat"><div class="row"><span class="ico" style="background:${bg};color:${fg}">${ic(icon)}</span><span class="muted sm sp">${label}</span></div><b>${val}</b><span class="delta muted">${sub}</span></a>`;
+ return head(greet()+', '+esc(me.name),'Here is what the team needs today. <span class="demo">DEMO DATA</span>')+
+ `<div class="grid g4">
+  ${st('ads','ad','var(--warnsoft)','var(--warn)','Ads waiting',pend.length,pend.length?'Review before 5 PM':'All clear')}
+  ${st('ads','check','var(--oksoft)','var(--ok)','Ads live now',live.length,'Shown to farmers')}
+  ${st('','coin','var(--psoft)','var(--primary)','Ad income this week',rs(wk),`<span class="${dd>=0?'dn':'up'}">${dd>=0?'▲':'▼'} ${Math.abs(dd)}%</span> vs last week`)}
+  ${st('support','user','var(--badsoft)','var(--bad)','Users with an issue',issues,issues?'Needs a reply':'No open issues')}
+ </div>
+ <div class="grid g32" style="margin-top:16px">
+  <div class="card"><div class="row"><h2 class="sp">Ad income per week</h2><span class="sm muted">Farmer ads, Rs</span></div>
+   <div class="cols">${hist.map((h,i)=>`<div class="${i===hist.length-1?'now':''}"><span class="v">${(h[1]/1000).toFixed(1)}k</span><i style="height:${h[1]/hm*78}%"></i><small>${h[0]}</small></div>`).join('')}</div>
+  </div>
+  <div class="card"><h2>Ads by area</h2>
+   ${byArea.map(([n,c])=>`<div style="margin:16px 0 0"><div class="row sm" style="margin-bottom:6px"><span class="sp">${esc(n)}</span><b>${c}</b></div><div class="bar"><i style="width:${c/am*100}%"></i></div></div>`).join('')}
+   <p class="sm muted" style="margin:16px 0 0">Live and waiting ads.</p>
+  </div>
+ </div>
+ <div class="grid g32" style="margin-top:16px">
+  <div class="card"><div class="row"><h2 class="sp">Waiting ads</h2><a href="#ads" class="sm">Open queue →</a></div>
+   ${pend.length?pend.map((a,i)=>`<div class="row" style="padding:14px 0;border-bottom:1px solid var(--line);flex-wrap:nowrap">${avatar(a.biz,i)}<div class="sp"><div class="row" style="gap:8px"><b>${esc(a.biz)}</b>${a.flag?'<span class="chip c-bad">Check claim</span>':''}</div><div class="sm muted">${esc(priceOf(a.scope)?.name)} · ${esc(a.area)} · ${a.weeks} wk</div></div><b style="white-space:nowrap">${rs(adTotal(a))}</b></div>`).join(''):`<div class="row muted" style="padding:20px 0">${ic('check','color:var(--ok)')} All ads reviewed.</div>`}
+  </div>
+  <div class="card"><h2>Coming festivals</h2>
+   ${next.map(f=>{const d=new Date(f.date+'T00:00');return `<div class="row" style="margin-top:14px;flex-wrap:nowrap"><span class="dt"><b>${d.getDate()}</b><small>${d.toLocaleDateString('en-GB',{month:'short'})}</small></span><div class="sp"><b>${esc(f.name)}</b><div class="sm muted ne">${esc(f.ne)}</div></div><span class="chip ${daysTo(f.date)<=14?'c-warn':''}">${daysTo(f.date)} days</span></div>`}).join('')||'<p class="muted">None on.</p>'}
+   <a href="#festivals" class="sm" style="display:inline-block;margin-top:14px">All festivals →</a>
+  </div>
+ </div>
+ <div class="grid g32" style="margin-top:16px">
+  <div class="card"><h2>Team activity</h2>
+   ${S.log.length?S.log.slice(0,6).map(l=>`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:nowrap;align-items:flex-start"><span class="ico" style="width:32px;height:32px;border-radius:10px;background:var(--soft)">${ic('edit','width:15px;height:15px')}</span><div class="sp">${esc(l.t)}<div class="sm muted">${esc(l.by)} · ${esc(l.at)}</div></div></div>`).join(''):'<p class="muted">Nothing yet. Approve an ad or change a price and it shows here.</p>'}
+  </div>
+  <div class="card"><h2>Users by mode</h2>
+   ${Object.entries(modes).map(([m,c])=>`<div style="margin:14px 0 0"><div class="row sm" style="margin-bottom:6px"><span class="sp">${esc(m)}</span><b>${c}</b></div><div class="bar"><i style="width:${c/Math.max(...Object.values(modes))*100}%;background:${m==='Farmer'?'var(--farm)':'var(--primary)'}"></i></div></div>`).join('')}
+  </div>
+ </div>`;
+},
+ads(){
+ const list=S.ads.filter(a=>adTab==='all'||a.status===adTab||(adTab==='rejected'&&a.status==='changes'));
+ const n=s=>S.ads.filter(a=>a.status===s).length;
+ return head('Ad review','Business ads shown to farmers. Check the text is simple, true and has the business phone number. <span class="demo">DEMO DATA</span>')+
+ `<div class="tabs" role="tablist">${[['pending','Waiting ('+n('pending')+')'],['live','Live ('+n('live')+')'],['rejected','Rejected / changes'],['all','All']].map(([k,l])=>`<button role="tab" aria-selected="${adTab===k}" data-adtab="${k}" class="${adTab===k?'on':''}">${l}</button>`).join('')}</div>
+ <div class="grid">${list.length?list.map((a,i)=>`<div class="card fade"><div class="adcard"><div>
+  <div class="row" style="flex-wrap:nowrap">${avatar(a.biz,a.id)}<div class="sp"><h2>${esc(a.biz)}</h2><div class="sm muted">${esc(a.owner)} · ${esc(a.phone)} · sent ${esc(a.sent)}</div></div>${statusChip(a.status)}</div>
+  <div class="facts">
+   <div><div class="k">Area</div><b>${esc(priceOf(a.scope)?.name)}</b><div class="sm">${esc(a.area)}</div></div>
+   <div><div class="k">Farmers growing</div><b>${esc(a.crops)}</b><div class="sm">${esc(a.season)}</div></div>
+   <div><div class="k">Weeks</div><b>${a.weeks}</b> × ${rs(wkPrice(a))}</div>
+   <div><div class="k">Total</div><b style="font:800 22px 'Plus Jakarta Sans',sans-serif">${rs(adTotal(a))}</b></div>
+  </div>
+  ${a.flag?`<div class="note" style="background:var(--badsoft);color:var(--bad)">${ic('alert')}<span><b>AI check:</b> ${esc(a.flag)}</span></div>`:a.status==='pending'?`<div class="note" style="background:var(--oksoft);color:var(--ok)">${ic('check')}<span><b>AI check:</b> Simple words, phone number present, no false promise.</span></div>`:''}
+  ${a.reason?`<div class="note" style="background:var(--soft)">${ic('edit')}<span><b>Message sent:</b> ${esc(a.reason)}</span></div>`:''}
+  ${a.status==='pending'?`<div class="row" style="margin-top:16px"><button class="b-ok" data-ad="approve" data-id="${a.id}">${ic('check')}Approve</button><button class="b-ghost" data-ad="changes" data-id="${a.id}">${ic('edit')}Ask for changes</button><button class="b-bad" data-ad="reject" data-id="${a.id}">${ic('x')}Reject</button></div>`:''}
+  ${a.status==='live'?`<div class="row" style="margin-top:16px"><button class="b-bad b-sm" data-ad="stop" data-id="${a.id}">${ic('x')}Stop ad</button></div>`:''}
+ </div>
+ <div class="phone" aria-label="How farmers see this ad"><div class="scr">
+  <div class="bar1">किसान एप<small>${esc(a.area)} · ${esc(a.crops)}</small></div>
+  <div class="ad"><span class="sp1">Sponsored</span><p lang="ne">${esc(a.text)}</p><div class="call">${ic('phone')} फोन गर्नुहोस्</div></div>
+  <div class="other"></div>
+ </div></div>
+ </div></div>`).join(''):`<div class="card muted row">${ic('check','color:var(--ok)')} Nothing here.</div>`}</div>`;
+},
+'ad-prices'(){
+ return head('Ad prices per week','What a business pays to show one ad to farmers for one week. <span class="demo">DEMO PRICES</span>')+
+ `<div class="grid g4">${S.adPrices.map((p,i)=>`<div class="card pc"><div class="row"><span class="ico" style="background:var(--psoft);color:var(--primary)">${ic('map')}</span><div class="sp"><b>${esc(p.name)}</b><div class="sm muted ne">${esc(p.ne)}</div></div></div>
+  <div class="big">${rs(p.price)}</div><div class="sm muted">per week · reach ${esc(p.reach)}</div>
+  <div class="dots">${[0,1,2,3].map(j=>`<i class="${j<=i?'f':''}"></i>`).join('')}</div>
+  <label class="sm muted" for="ap-${p.id}" style="display:block;margin:14px 0 6px">Change price (Rs)</label>
+  <input type="number" min="0" step="50" id="ap-${p.id}" data-ap="${p.id}" value="${p.price}"></div>`).join('')}</div>
+ <p class="sm muted">Price saves as soon as you change it. Ads already approved keep the price they were approved at.</p>
+ <div class="card" style="margin-top:16px"><div class="row"><span class="ico" style="background:var(--oksoft);color:var(--ok)">${ic('coin')}</span><div class="sp"><h2>Price check</h2><div class="sm muted">Work out what to tell a business on the phone.</div></div></div>
+  <div class="row" style="margin-top:16px"><select id="calcScope" style="width:auto" aria-label="Area">${S.adPrices.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select>
+  <span>for</span><input id="calcWeeks" type="number" min="1" max="52" value="2" style="width:90px" aria-label="Weeks"><span>weeks</span>
+  <span class="sp"></span><b id="calcOut" style="font:800 30px 'Plus Jakarta Sans',sans-serif;color:var(--primary)"></b></div>
+ </div>`;
+},
+plans(){
+ const cell=(p,k)=>p[k]===null?'<span class="muted">Not offered</span>':`<div class="row" style="justify-content:flex-end;gap:6px"><span class="muted">Rs</span><input class="price-in" type="number" min="0" step="1" id="pl-${S.plans.indexOf(p)}-${k}" data-pl="${S.plans.indexOf(p)}" data-k="${k}" value="${p[k]}" aria-label="${esc(p.mode)} ${k}"></div>`;
+ const tc={free:'var(--ink2)',basic:'var(--ok)',pro:'var(--primary)'};
+ return head('Plans & prices','Free, Basic and Pro for each mode. Monthly price in rupees. <span class="demo">SAMPLE PRICES</span>')+
+ `<div class="grid g4" style="margin-bottom:16px">${['free','basic','pro'].map(k=>`<div class="tier ${k}"><div class="row"><span class="chip" style="color:${tc[k]};background:var(--surface)">${k[0].toUpperCase()+k.slice(1)}</span></div><label class="sm muted" for="lim-${k}" style="display:block;margin:12px 0 6px">What it includes</label><textarea id="lim-${k}" data-lim="${k}">${esc(S.planLimits[k])}</textarea></div>`).join('')}</div>
+ <div class="card"><div class="scroll"><table><thead><tr><th>Mode</th><th class="n">Free</th><th class="n">Basic / month</th><th class="n">Pro / month</th></tr></thead><tbody>
+ ${S.plans.map(p=>`<tr><td><div class="row" style="flex-wrap:nowrap"><span class="ico" style="width:34px;height:34px;border-radius:10px;background:${p.mode==='Farmer'?'#2F6B3A22':'var(--psoft)'};color:${p.mode==='Farmer'?'var(--farm)':'var(--primary)'}">${ic(p.mode==='Farmer'?'leaf':'user','width:17px;height:17px')}</span><div><b>${esc(p.mode)}</b>${p.note?`<div class="sm muted">${esc(p.note)}</div>`:''}</div></div></td><td class="n">Rs 0</td><td class="n">${cell(p,'basic')}</td><td class="n">${cell(p,'pro')}</td></tr>`).join('')}
+ </tbody></table></div></div>
+ <p class="sm muted">Payment by eSewa and Khalti is planned for MVP weeks 14 to 15; this page only sets the numbers.</p>`;
+},
+templates(){
+ const list=S.templates.filter(t=>tplTab==='all'||t.kind===tplTab);
+ const live=S.templates.filter(t=>t.status==='live').length;
+ return head('Templates & sector packs',`${live} of ${S.templates.length} are on for users. Turn one on, or keep it as a draft.`,`<button class="b-pri" id="addTpl">${ic('plus')}Add template</button>`)+
+ `<div class="tabs">${[['all','All'],['Template','Templates'],['Sector pack','Sector packs']].map(([k,l])=>`<button data-tpltab="${k}" class="${tplTab===k?'on':''}">${l}</button>`).join('')}</div>
+ <div class="grid g4">${list.map((t,i)=>`<div class="card fade" style="padding:0;overflow:hidden">
+  <div style="height:96px;background:linear-gradient(135deg,${AVC[t.id%AVC.length]},${AVC[(t.id+2)%AVC.length]});display:flex;align-items:flex-end;padding:12px;color:#fff">${ic(t.kind==='Sector pack'?'grid':'card','width:26px;height:26px')}<span class="sp"></span>${t.items!=null?`<span class="sm" style="font-weight:700">${t.items} items</span>`:''}</div>
+  <div style="padding:14px 16px 16px"><div class="row" style="flex-wrap:nowrap"><b class="sp">${esc(t.name)}</b></div>
+  <div class="sm muted">${esc(t.kind)} · ${esc(t.sector)}</div>
+  <div class="row" style="margin-top:12px">${statusChip(t.status)}<span class="sm muted sp" style="white-space:nowrap">Used ${t.uses}×</span><button class="b-sm ${t.status==='live'?'b-ghost':'b-pri'}" data-tpl="${t.id}">${t.status==='live'?'Hide':'Publish'}</button></div></div>
+ </div>`).join('')}</div>`;
+},
+festivals(){
+ const f=[...S.festivals].sort((a,b)=>a.date.localeCompare(b.date));
+ const nx=f.find(x=>x.on&&daysTo(x.date)>=0);
+ return head('Festivals','')+
+ `<div class="fhero">`+
+ (nx?`<div class="card hero"><div class="row" style="gap:16px;flex-wrap:nowrap"><span class="ico" style="background:#ffffff26;color:#fff">${ic('cal')}</span><div class="sp"><div class="sm" style="opacity:.85">Next festival · reminder goes 7 days before</div><div class="row" style="gap:6px 12px"><b style="font:700 20px 'Plus Jakarta Sans',sans-serif">${esc(nx.name)}</b><span class="ne" style="opacity:.92">${esc(nx.ne)} · ${new Date(nx.date+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}${NP?' · '+bsLong(nx.date):''}</span></div></div><div style="text-align:center;flex:none"><div class="cd">${daysTo(nx.date)}</div><div class="sm" style="opacity:.9">days left</div></div></div></div>`:'')+`<button class="b-pri addf" id="addFest">${ic('plus')}Add festival</button></div>`+
+ `<div class="fgrid"><div class="card calcard">${calendar(f)}</div><div class="tl">${f.map(x=>{const d=new Date(x.date+'T00:00');const left=daysTo(x.date);
+ return `<div class="it ${x.on?'':'off'} ${left<0?'past':''}" id="fi-${x.id}"><span class="dt"><b>${d.getDate()}</b><small>${d.toLocaleDateString('en-GB',{month:'short',year:'2-digit'})}</small></span><div class="sp"><b>${esc(x.name)}</b><div class="sm muted ne">${esc(x.ne)}${NP?' · '+bsLong(x.date):''}</div></div>${left<0?'<span class="chip">Past</span>':left<=14?`<span class="chip c-warn">${left} days</span>`:`<span class="sm muted">${left} days</span>`}<label class="row sm" style="gap:8px"><span class="sw"><input type="checkbox" id="fe-${x.id}" data-fest="${x.id}" ${x.on?'checked':''} aria-label="Show ${esc(x.name)} in app"><span></span></span>${x.on?'On':'Off'}</label><button class="b-sm b-ghost" data-delfest="${x.id}" aria-label="Remove ${esc(x.name)}">${ic('x','width:15px;height:15px')}</button></div>`}).join('')}</div></div>`;
+},
+support(){
+ const s=q.trim().toLowerCase();
+ const hits=s?S.users.filter(u=>[u.id,u.name,u.phone,u.biz].join(' ').toLowerCase().includes(s)):S.users;
+ return head('User support','Find a user by name, phone, business or user ID. <span class="demo">DEMO USERS</span>')+
+ `<div class="srch" style="position:relative;max-width:520px;margin-bottom:16px">${ic('user','position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--ink2)')}<input id="supQ" type="search" placeholder="Search name, phone, business or U-1041" value="${esc(q)}" style="padding-left:38px" aria-label="Search users"></div>
+ <div class="grid g2" id="supList">${hits.length?hits.map((u,i)=>`<div class="card fade">
+  <div class="row" style="flex-wrap:nowrap">${avatar(u.name,i)}<div class="sp"><h2>${esc(u.name)}</h2><div class="sm muted">${esc(u.id)} · ${esc(u.phone)}</div></div><span class="chip c-pri">${esc(u.plan)}</span></div>
+  <div class="facts"><div><div class="k">Mode</div><b>${esc(u.mode)}</b></div><div><div class="k">Business</div><b>${esc(u.biz)}</b></div><div><div class="k">Posts · joined</div><b>${u.posts}</b> · ${esc(u.joined)}</div></div>
+  ${u.issue?`<div class="note" style="background:var(--warnsoft);color:var(--warn)">${ic('alert')}<span><b>Open issue:</b> ${esc(u.issue)}</span></div>`:''}
+  <div class="row" style="margin-top:14px">${u.issue?`<button class="b-sm b-ok" data-solve="${u.id}">${ic('check')}Mark solved</button>`:''}<button class="b-sm b-ghost" data-note="${u.id}">${ic('edit')}Add note</button></div>
+ </div>`).join(''):`<div class="card muted">No user found for “${esc(q)}”. Check the number or try part of the name.</div>`}</div>`;
+},
+kalimati(){
+ const k=S.kalimati;
+ const ch=r=>{if(r.prev==null)return '<span class="muted">—</span>';const a=(+r.min+ +r.max)/2,d=Math.round(a-r.prev);return d===0?'<span class="muted">same</span>':`<span class="${d>0?'up':'dn'}">${d>0?'▲':'▼'} ${Math.abs(d)}</span>`};
+ const rows=k.rows.filter(r=>r.prev!=null).map(r=>[r,(+r.min+ +r.max)/2-r.prev]);
+ const top=[...rows].sort((a,b)=>b[1]-a[1]);
+ const tile=(lbl,x,cls)=>x?`<div class="card"><div class="sm muted">${lbl}</div><div class="row" style="margin-top:8px"><b class="sp" style="font-size:17px">${esc(x[0].item)}</b><span class="${cls}" style="font-size:18px">${x[1]>0?'▲':'▼'} Rs ${Math.abs(Math.round(x[1]))}</span></div></div>`:'';
+ return head('Kalimati prices','Daily wholesale prices from Kalimati market, used for market tips in the app. <span class="demo">DEMO PRICES</span> Not today\'s real prices.',`<button class="b-pri" id="addVeg">${ic('plus')}Add item</button>`)+
+ `<div class="grid g4" style="margin-bottom:16px">
+  <div class="card"><label for="kDate" class="sm muted">Price date</label><input id="kDate" type="date" value="${esc(k.date)}" style="margin-top:8px"></div>
+  ${tile('Went up most',top[0]&&top[0][1]>0?top[0]:null,'up')}${tile('Went down most',top.at(-1)&&top.at(-1)[1]<0?top.at(-1):null,'dn')}
+  <div class="card"><div class="sm muted">Items</div><b style="font:800 26px 'Plus Jakarta Sans',sans-serif;display:block;margin-top:6px">${k.rows.length}</b></div>
+ </div>
+ <div class="card"><div class="scroll"><table><thead><tr><th>Item</th><th>Unit</th><th class="n">Min (Rs)</th><th class="n">Max (Rs)</th><th class="n">Avg</th><th class="n">vs yesterday</th><th></th></tr></thead><tbody>
+ ${k.rows.map(r=>`<tr><td><b>${esc(r.item)}</b></td><td class="muted">${esc(r.unit)}</td><td class="n"><input class="price-in" style="width:86px" type="number" min="0" id="km-${r.id}-min" data-km="${r.id}" data-k="min" value="${r.min}" aria-label="${esc(r.item)} min"></td><td class="n"><input class="price-in" style="width:86px" type="number" min="0" id="km-${r.id}-max" data-km="${r.id}" data-k="max" value="${r.max}" aria-label="${esc(r.item)} max"></td><td class="n"><b>${Math.round((+r.min+ +r.max)/2)}</b></td><td class="n">${ch(r)}</td><td><button class="b-sm b-ghost" data-delveg="${r.id}" aria-label="Remove ${esc(r.item)}">${ic('x','width:15px;height:15px')}</button></td></tr>`).join('')}
+ </tbody></table></div><p class="sm muted" style="margin-bottom:0">Red means dearer than yesterday, green means cheaper. Later this will fill itself from the Kalimati market website each morning; for now the team types it in.</p></div>`;
+}
+};
+
+const NP=window.NepDate||null;
+let calMode=NP?'bs':'ad',calBY=0,calBM=0;
+const bsOf=iso=>{if(!NP)return null;try{return NP.adToBs(NP.fromIsoDate(iso))}catch(e){return null}};
+const bsLong=iso=>{const b=bsOf(iso);return b?NP.formatDate(b,'long','ne'):''};
+const dev=n=>NP?NP.toDevanagariDigits(String(n)):String(n);
+const BSM=NP?NP.monthNames('BS','ne'):[];
+function calToday(){const n=new Date();calY=n.getFullYear();calM=n.getMonth();const b=bsOf(ymd(n));if(b){calBY=b.year;calBM=b.month}}
+calToday();
+function calShow(iso){const d=new Date(iso+'T00:00');calY=d.getFullYear();calM=d.getMonth();const b=bsOf(iso);if(b){calBY=b.year;calBM=b.month}}
+function calendar(f){
+ const t=ymd(new Date()),by={};f.forEach(x=>(by[x.date]=by[x.date]||[]).push(x));
+ let first,len,title,sub;
+ if(calMode==='bs'&&NP){
+  let ad;try{ad=NP.bsToAd(NP.bsDate(calBY,calBM,1));len=NP.daysInMonth('BS',calBY,calBM)}catch(e){calMode='ad';return calendar(f)}
+  first=new Date(ad.year,ad.month-1,ad.day);const last=new Date(first);last.setDate(first.getDate()+len-1);
+  title=`<span lang="ne">${BSM[calBM-1]} ${dev(calBY)}</span>`;
+  sub=first.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' – '+last.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+ }else{first=new Date(calY,calM,1);len=new Date(calY,calM+1,0).getDate();title=first.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+  const b1=bsOf(ymd(first)),b2=bsOf(ymd(new Date(calY,calM,len))); sub=b1&&b2?`<span lang="ne">${BSM[b1.month-1]}${b1.month!==b2.month?' – '+BSM[b2.month-1]:''} ${dev(b2.year)}</span>`:'';}
+ const keys=[];for(let i=0;i<len;i++){const d=new Date(first);d.setDate(first.getDate()+i);keys.push(ymd(d))}
+ const inMonth=f.filter(x=>keys.includes(x.date));
+ const lead=first.getDay(),total=Math.ceil((lead+len)/7)*7;
+ let cells='';for(let i=0;i<total;i++){const d=new Date(first);d.setDate(first.getDate()-lead+i);const k=ymd(d),fs=by[k]||[],out=i<lead||i>=lead+len,b=bsOf(k);
+  const bsBig=calMode==='bs'&&b;
+  const big=bsBig?`<span class="n" lang="ne">${dev(b.day)}</span>`:`<span class="n en">${d.getDate()}</span>`;
+  const small=bsBig?(d.getDate()===1||i===lead?d.toLocaleDateString('en-GB',{day:'numeric',month:'short'}):d.getDate()):b?`<span lang="ne">${dev(b.day)}</span>`:'';
+  const bsm=b&&b.day===1?`<span class="bsm" lang="ne">${BSM[b.month-1]}</span>`:'';
+  cells+=`<div role="button" tabindex="0" class="d ${out?'out':''} ${d.getDay()===6?'sat':''} ${k===t?'today':''} ${fs.length?'fest':''}" data-calday="${k}" ${fs.length?`data-tip="${fs.map(x=>x.id).join(',')}"`:''} aria-label="${d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}${b?', '+NP.formatDate(b,'long'):''}${fs.length?': '+esc(fs.map(x=>x.name).join(', ')):''}"><small class="alt">${small}</small>${bsm}${big}<span class="dots">${fs.map(x=>`<span class="dot ${x.on?'':'off'}"></span>`).join('')}</span></div>`}
+ const wd=calMode==='bs'?['आइत','सोम','मङ्गल','बुध','बिही','शुक्र','शनि']:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+ return `<div class="row"><div class="sp calt"><h2>${title}</h2><div class="sm muted">${sub}</div></div>
+ ${NP?`<div class="tabs" style="margin:0" role="tablist" aria-label="Calendar"><button role="tab" class="b-sm ${calMode==='bs'?'on':''}" aria-selected="${calMode==='bs'}" data-calmode="bs">वि.सं. BS</button><button role="tab" class="b-sm ${calMode==='ad'?'on':''}" aria-selected="${calMode==='ad'}" data-calmode="ad">AD</button></div>`:''}
+ <button class="b-sm b-ghost" data-calnav="0">Today</button><button class="b-sm b-ghost" data-calnav="-1" aria-label="Previous month">‹</button><button class="b-sm b-ghost" data-calnav="1" aria-label="Next month">›</button></div>
+ <div class="sm muted" style="margin-top:8px">${inMonth.length?inMonth.length+' festival'+(inMonth.length>1?'s':'')+' this month':'No festival this month'} · Big number ${calMode==='bs'?'Nepali (BS)':'English (AD)'}, small ${calMode==='bs'?'English (AD)':'Nepali (BS)'} · Point at a day with a dot to see the festival · Tap a day to add one.${(()=>{const b=bsOf(keys[len-1]);return b&&NP.isProjected(b)})()?' <b style="color:var(--warn)">BS dates after 2083 are projected; check the official patro.</b>':''}</div>
+ <div class="cal" ${calMode==='bs'?'lang="ne"':''}>${wd.map((w,i)=>`<div class="wd ${i===6?'sat':''}">${w}</div>`).join('')}${cells}</div>
+ <div class="calfoot sm muted">Festival days the app reminds users about, so they can post in time. <span class="demo">DEMO DATES</span> Check every date with the Nepal Gazette before use.</div>`;
+}
+function addFest(dt){ask('Add festival',[{id:'date',label:'Date',type:'date',value:dt},{id:'name',label:'Name (English)'},{id:'ne',label:'Name (नेपाली)'}],v=>{if(!v.date||!v.name)return;S.festivals.push({id:Date.now(),date:v.date,name:v.name,ne:v.ne,on:true});calShow(v.date);logit('Added festival: '+v.name);save();render();toast('Added '+v.name+'.')})}
+function showTip(el){const ids=el.dataset.tip.split(','),xs=ids.map(i=>S.festivals.find(f=>f.id==i)).filter(Boolean);if(!xs.length)return;const tp=$('tip');
+ tp.innerHTML=xs.map(x=>{const left=daysTo(x.date),d=new Date(x.date+'T00:00');return `<div class="th"><b>${esc(x.name)}</b><span>${esc(x.ne)}</span></div><div class="tb"><div>${ic('cal')}<span>${d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</span></div>${NP?`<div>${ic('cal')}<span class="ne">${bsLong(x.date)}</span></div>`:''}<div>${ic('alert')}<span>${left<0?'Already past':left===0?'Today':left+' days left'}</span><span class="sp"></span><span class="chip ${x.on?'c-ok':''}">${x.on?'On in app':'Off'}</span></div></div>`}).join('');
+ const r=el.getBoundingClientRect(),w=260;let lx=Math.min(Math.max(8,r.left+r.width/2-w/2),innerWidth-w-8);tp.style.left=lx+'px';tp.style.setProperty('--ax',(r.left+r.width/2-lx)+'px');
+ tp.classList.remove('below');const h=tp.offsetHeight;let ty=r.top-h-10;if(ty<8){ty=r.bottom+10;tp.classList.add('below')}tp.style.top=ty+'px';tp.classList.add('on')}
+function hideTip(){const t=$('tip');if(t)t.classList.remove('on')}
+document.addEventListener('mouseover',e=>{const d=e.target.closest('.cal [data-tip]');if(d&&!d.contains(e.relatedTarget))showTip(d)});
+document.addEventListener('mouseout',e=>{const d=e.target.closest('.cal [data-tip]');if(d&&!d.contains(e.relatedTarget))hideTip()});
+document.addEventListener('focusin',e=>{const d=e.target.closest('.cal [data-tip]');d?showTip(d):hideTip()});
+addEventListener('scroll',hideTip,true);
+function dayClick(k){const fs=S.festivals.filter(x=>x.date===k);if(fs.length){const el=$('fi-'+fs[0].id);document.querySelectorAll('.tl .hl').forEach(e=>e.classList.remove('hl'));el.classList.add('hl');el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'})}else addFest(k)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip();if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('[data-calday]')){e.preventDefault();dayClick(e.target.dataset.calday)}});
+function render(){
+ $('app').classList.toggle('flock',view==='festivals');hideTip();
+ nav();const m=$('main');m.innerHTML=R[view]();m.classList.remove('fade');void m.offsetWidth;m.classList.add('fade');
+ $('whoName').textContent=me.name;$('whoRole').textContent=me.role;$('whoAv').textContent=me.name.slice(0,2).toUpperCase();
+ if(view==='ad-prices')calc();
+}
+function calc(){const p=priceOf($('calcScope').value),w=Math.max(1,+$('calcWeeks').value||1);$('calcOut').textContent=rs(p.price*w)}
+function route(){const h=location.hash.slice(1);const nv=R[h]?h:'dashboard';const changed=nv!==view;view=nv;if(me){render();if(changed)scrollTo(0,0)}}
+
+function ask(title,fields,ok){
+ $('dlgForm').innerHTML=`<h2>${title}</h2>${fields.map(f=>`<label class="sm" style="display:block;font-weight:600;margin:14px 0 6px" for="d-${f.id}">${f.label}</label>${f.type==='select'?`<select id="d-${f.id}">${f.opts.map(o=>`<option>${esc(o)}</option>`).join('')}</select>`:f.type==='area'?`<textarea id="d-${f.id}">${esc(f.value||'')}</textarea>`:`<input id="d-${f.id}" type="${f.type||'text'}" value="${esc(f.value||'')}">`}`).join('')}
+ <div class="row" style="margin-top:20px;justify-content:flex-end"><button value="cancel" class="b-ghost">Cancel</button><button value="ok" class="b-pri" id="dOk">Save</button></div>`;
+ const d=$('dlg');d.returnValue='';d.showModal();
+ d.onclose=()=>{if(d.returnValue==='ok'){const v={};fields.forEach(f=>v[f.id]=$('d-'+f.id).value.trim());ok(v)}};
+}
+
+
+/* ---------- Live mode: Supabase ---------- */
+const SNAP={};
+const MAP=[
+ {k:'adPrices',t:'ad_prices',key:'id',rows:()=>S.adPrices.map(p=>({id:p.id,name:p.name,ne:p.ne,price:p.price,reach:p.reach}))},
+ {k:'ads',t:'ads',key:'id',rows:()=>S.ads.map(a=>({id:a.id,status:a.status,reason:a.reason??null,price:a.price??null})),update:true},
+ {k:'plans',t:'plans',key:'mode',rows:()=>S.plans.map(p=>({mode:p.mode,basic:p.basic,pro:p.pro})),update:true},
+ {k:'limits',t:'plan_limits',key:'tier',rows:()=>Object.entries(S.planLimits).map(([tier,text])=>({tier,text}))},
+ {k:'festivals',t:'festivals',key:'id',rows:()=>S.festivals.map(f=>({id:f.id,date:f.date,name:f.name,ne:f.ne||'',shown:!!f.on})),del:true},
+ {k:'kalimati',t:'kalimati_prices',key:'id',rows:()=>S.kalimati.rows.map(r=>({id:r.id,price_date:S.kalimati.date,item:r.item,unit:r.unit,min:+r.min||0,max:+r.max||0,prev:r.prev??null})),del:true},
+ {k:'templates',t:'templates',key:'id',rows:()=>S.templates.map(x=>({id:x.id,name:x.name,kind:x.kind,sector:x.sector,uses:x.uses||0,status:x.status,items:x.items??null})),del:true},
+ {k:'issues',t:'support_issues',key:'id',rows:()=>S.users.filter(u=>u.issueId).map(u=>({id:u.issueId,solved:!u.issue})),update:true}
+];
+const snapAll=()=>MAP.forEach(m=>{SNAP[m.k]=new Map(m.rows().map(r=>[String(r[m.key]),JSON.stringify(r)]))});
+async function sync(){
+ try{for(const m of MAP){const rows=m.rows(),old=SNAP[m.k]||new Map(),now=new Map(rows.map(r=>[String(r[m.key]),r]));
+  const changed=rows.filter(r=>old.get(String(r[m.key]))!==JSON.stringify(r));
+  if(m.update){for(const r of changed){const {error}=await sb.from(m.t).update(r).eq(m.key,r[m.key]);if(error)throw error}}
+  else if(changed.length){const {error}=await sb.from(m.t).upsert(changed,{onConflict:m.key});if(error)throw error}
+  if(m.del){const gone=[...old.keys()].filter(k=>!now.has(k));if(gone.length){const {error}=await sb.from(m.t).delete().in(m.key,gone);if(error)throw error}}
+ }snapAll()}
+ catch(e){console.warn(e);toast('Could not save: '+(e.message||e)+'. Reloading.');await loadLive();render()}
+}
+const when=iso=>{const d=new Date(iso),t=today0();return d>=t?'Today '+d.toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit'}):d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
+async function loadLive(){
+ const q=t=>sb.from(t).select('*');
+ const [ap,ads,pl,lim,fe,km,tp,lg,pr,bz,is]=await Promise.all([q('ad_prices').order('sort'),q('ads').order('created_at',{ascending:false}),q('plans').order('sort'),q('plan_limits'),q('festivals').order('date'),
+  q('kalimati_prices').order('price_date',{ascending:false}).order('id'),q('templates').order('id',{ascending:false}),q('admin_log').order('at',{ascending:false}).limit(40),
+  q('profiles').order('created_at',{ascending:false}).limit(500),q('businesses'),q('support_issues').eq('solved',false).order('created_at',{ascending:false})]);
+ const err=[ap,ads,pl,lim,fe,km,tp,lg,pr,bz,is].find(r=>r.error);if(err)throw err.error;
+ const lastDate=km.data[0]?.price_date||ymd(new Date());
+ const modeName={simple:'Farmer',business:'Business (SME)',creator:'Content creator',enterprise:'Enterprise'};
+ S={adPrices:ap.data,
+  ads:ads.data.map(a=>({...a,sent:a.sent||when(a.created_at)})),
+  plans:pl.data,planLimits:Object.fromEntries(lim.data.map(r=>[r.tier,r.text])),
+  festivals:fe.data.map(f=>({id:f.id,date:f.date,name:f.name,ne:f.ne,on:f.shown})),
+  kalimati:{date:lastDate,rows:km.data.filter(r=>r.price_date===lastDate)},
+  templates:tp.data.map(x=>({...x,items:x.items??undefined})),
+  users:pr.data.map(p=>{const bs=bz.data.filter(b=>b.owner_id===p.id),iss=is.data.find(i=>i.user_id===p.id);
+   return {id:'U-'+p.id.slice(0,6).toUpperCase(),uid:p.id,name:p.full_name||p.phone||'No name',phone:p.phone||'—',mode:modeName[bs[0]?.mode]||'Not set up',plan:'Free',biz:bs.map(b=>b.name).filter(Boolean).join(', ')||'—',joined:new Date(p.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short'}),posts:'—',issue:iss?.issue||'',issueId:iss?.id}}),
+  log:lg.data.map(l=>({t:l.t,by:l.by_name,at:new Date(l.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}))};
+ snapAll();
+}
+async function liveLogin(email,pw){
+ const {error}=await sb.auth.signInWithPassword({email,password:pw});if(error)throw error;return afterAuth();
+}
+async function afterAuth(){
+ const {data:{user}}=await sb.auth.getUser();if(!user)return false;
+ const {data:tm}=await sb.from('team_members').select('name,role').eq('user_id',user.id).maybeSingle();
+ if(!tm){await sb.auth.signOut();throw new Error('This account is not on the team list.')}
+ me={name:tm.name||user.email,role:tm.role[0].toUpperCase()+tm.role.slice(1)};
+ await loadLive();return true;
+}
+if(HAS_LIVE){const b=$('modeSw');b.style.display='';b.textContent=LIVE?'Open demo data instead':'Use real data (Supabase)';b.onclick=()=>{try{localStorage.setItem('ch-admin-mode',LIVE?'demo':'live')}catch(e){}location.reload()}}
+if(LIVE){document.documentElement.classList.add('live');$('demoNote').style.display='none';$('lCodeL').textContent='Password';const c=$('lCode');c.placeholder='Your password';c.removeAttribute('inputmode');me=null}
+function show(){
+ $('login').style.display=me?'none':'grid';$('app').style.display=me?'grid':'none';
+ $('today').textContent=new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})+(NP?' · '+bsLong(ymd(new Date())):'');
+ if(me)route();
+}
+const snap=a=>JSON.stringify(a);
+
+$('loginForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(LIVE){const btn=e.submitter||$('loginForm').querySelector('button');btn.disabled=true;btn.textContent='Logging in…';
+  try{await liveLogin($('lEmail').value.trim(),$('lCode').value);$('lCode').value='';$('lErr').textContent='';show()}
+  catch(er){$('lErr').textContent=er.message==='Invalid login credentials'?'Email or password is wrong.':er.message}
+  finally{btn.disabled=false;btn.textContent='Log in'}return}
+ const t=TEAM.find(x=>x.email===$('lEmail').value.trim().toLowerCase()&&x.code===$('lCode').value.trim());
+ if(!t){$('lErr').textContent='This email and code are not on the team list.';return}
+ me={name:t.name,role:t.role};try{sessionStorage.setItem(KEY+'-me',JSON.stringify(me))}catch(e){}
+ $('lCode').value='';$('lErr').textContent='';show();
+});
+$('logout').addEventListener('click',()=>{if(LIVE)sb.auth.signOut();me=null;try{sessionStorage.removeItem(KEY+'-me')}catch(e){}show()});
+$('bell').addEventListener('click',()=>{adTab='pending';location.hash='ads';route()});
+$('toastUndo').addEventListener('click',()=>{if(undo){undo();undo=null;$('toast').classList.remove('on');save();render()}});
+$('topQ').addEventListener('keydown',e=>{if(e.key==='Enter'){q=e.target.value;e.target.value='';location.hash==='#support'?render():location.hash='support'}});
+addEventListener('hashchange',route);
+
+document.addEventListener('click',e=>{
+ const cd=e.target.closest('[data-calday]');if(cd&&!e.target.closest('button')){if(cd.dataset.tip)showTip(cd);dayClick(cd.dataset.calday);return}
+ const b=e.target.closest('button');if(!b||b.closest('#toast')||b.closest('dialog'))return;const d=b.dataset;
+ if(d.adtab){adTab=d.adtab;render()}
+ else if(d.tpltab){tplTab=d.tpltab;render()}
+ else if(d.ad){
+  const a=S.ads.find(x=>x.id==d.id);const before=snap(a);const restore=()=>Object.assign(a,JSON.parse(before),{price:JSON.parse(before).price,reason:JSON.parse(before).reason});
+  if(d.ad==='approve'){a.status='live';a.price=priceOf(a.scope).price;logit('Approved ad: '+a.biz+' ('+rs(adTotal(a))+')');save();render();toast('Approved. Live for farmers in '+a.area+'.',restore)}
+  else if(d.ad==='stop'){a.status='rejected';a.reason='Stopped by team.';logit('Stopped ad: '+a.biz);save();render();toast('Ad stopped.',restore)}
+  else ask(d.ad==='reject'?'Reject this ad':'Ask for changes',[{id:'r',label:'Message to the business (they see this)',type:'area',value:d.ad==='changes'&&a.flag?'Please remove the promise of guaranteed results. Farmers must only see true claims.':''}],v=>{
+   if(!v.r){toast('Write a short reason first.');return}
+   a.status=d.ad==='reject'?'rejected':'changes';a.reason=v.r;logit((d.ad==='reject'?'Rejected':'Asked changes on')+' ad: '+a.biz);save();render();toast('Sent to '+a.biz+'.',restore)});
+ }
+ else if(d.tpl){const t=S.templates.find(x=>x.id==d.tpl);t.status=t.status==='live'?'draft':'live';logit((t.status==='live'?'Published':'Hid')+' '+t.kind.toLowerCase()+': '+t.name);save();render();toast(t.status==='live'?'Now on for users.':'Hidden from users.',()=>{t.status=t.status==='live'?'draft':'live'})}
+ else if(d.calnav){if(d.calnav==='0')calToday();else if(calMode==='bs'){let m=calBM+ +d.calnav,y=calBY;if(m<1){m=12;y--}if(m>12){m=1;y++}if(NP&&y>=NP.bsFirstYear()&&y<=NP.bsLastYear()){calBY=y;calBM=m}}else{const n=new Date(calY,calM+ +d.calnav,1);calY=n.getFullYear();calM=n.getMonth()}const y=scrollY;render();scrollTo(0,y)}
+ else if(d.calmode){const iso=calMode==='bs'&&NP?(()=>{const a=NP.bsToAd(NP.bsDate(calBY,calBM,15));return a.year+'-'+String(a.month).padStart(2,'0')+'-15'})():ymd(new Date(calY,calM,15));calMode=d.calmode;calShow(iso);const y=scrollY;render();scrollTo(0,y)}
+ else if(d.delfest){const f=S.festivals.find(x=>x.id==d.delfest);S.festivals=S.festivals.filter(x=>x!==f);logit('Removed festival: '+f.name);save();render();toast('Removed '+f.name+'.',()=>S.festivals.push(f))}
+ else if(d.delveg){const r=S.kalimati.rows.find(x=>x.id==d.delveg),i=S.kalimati.rows.indexOf(r);S.kalimati.rows.splice(i,1);save();render();toast('Removed '+r.item+'.',()=>S.kalimati.rows.splice(i,0,r))}
+ else if(d.solve){const u=S.users.find(x=>x.id===d.solve),was=u.issue;logit('Solved issue for '+u.name+': '+u.issue);u.issue='';save();render();toast('Marked solved.',()=>{u.issue=was})}
+ else if(d.note){const u=S.users.find(x=>x.id===d.note);ask('Note for '+esc(u.name),[{id:'n',label:'What happened',type:'area'}],v=>{if(v.n){logit('Note on '+u.name+': '+v.n);toast('Note saved in team activity.')}})}
+ else if(b.id==='addTpl')ask('Add template',[{id:'name',label:'Name'},{id:'kind',label:'Type',type:'select',opts:['Template','Sector pack']},{id:'sector',label:'Sector',type:'select',opts:['Retail','Food & hospitality','Service & appointments','Farmer','Finance','Enterprise','Creator','Public figure']}],v=>{if(!v.name)return;S.templates.unshift({id:Date.now(),name:v.name,kind:v.kind,sector:v.sector,uses:0,status:'draft',items:v.kind==='Sector pack'?0:undefined});logit('Added '+v.kind.toLowerCase()+': '+v.name);save();render()})
+ else if(b.id==='addFest')addFest('')
+ else if(b.id==='addVeg')ask('Add Kalimati item',[{id:'item',label:'Item'},{id:'unit',label:'Unit',type:'select',opts:['kg','dozen','piece','bundle']},{id:'min',label:'Min price (Rs)',type:'number'},{id:'max',label:'Max price (Rs)',type:'number'}],v=>{if(!v.item)return;S.kalimati.rows.push({id:Date.now(),item:v.item,unit:v.unit,min:+v.min||0,max:+v.max||0});save();render()})
+});
+
+document.addEventListener('change',e=>{
+ const t=e.target,d=t.dataset;
+ if(d.ap){const p=priceOf(d.ap);const old=p.price;p.price=Math.max(0,+t.value||0);logit('Ad price '+p.name+': '+rs(old)+' → '+rs(p.price));save();render();toast('Saved: '+p.name+' '+rs(p.price)+' / week',()=>{p.price=old})}
+ else if(d.pl){const p=S.plans[d.pl];const old=p[d.k];p[d.k]=Math.max(0,+t.value||0);logit(p.mode+' '+d.k+' plan: '+rs(old)+' → '+rs(p[d.k]));save();toast('Saved',()=>{p[d.k]=old})}
+ else if(d.lim){S.planLimits[d.lim]=t.value;save();toast('Saved')}
+ else if(d.fest){const f=S.festivals.find(x=>x.id==d.fest);f.on=t.checked;save();render()}
+ else if(d.km){const r=S.kalimati.rows.find(x=>x.id==d.km);r[d.k]=Math.max(0,+t.value||0);save();render()}
+ else if(t.id==='kDate'){S.kalimati.date=t.value;save()}
+});
+document.addEventListener('input',e=>{
+ if(e.target.id==='calcWeeks'||e.target.id==='calcScope')calc();
+ if(e.target.id==='supQ'){q=e.target.value;const pos=e.target.selectionStart;render();const i=$('supQ');i.focus();i.setSelectionRange(pos,pos)}
+});
+
+window.claude?.hot?.snapshot?.(()=>({adTab,tplTab,q}));
+const start=async d=>{if(d){adTab=d.adTab||adTab;tplTab=d.tplTab||tplTab;q=d.q||''}if(LIVE){try{await afterAuth()}catch(e){$('lErr').textContent=e.message}}show()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
