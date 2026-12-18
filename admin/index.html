@@ -652,7 +652,7 @@ $('loginForm').addEventListener('submit',async e=>{
  e.preventDefault();
  if(LIVE){const btn=e.submitter||$('loginForm').querySelector('button');btn.disabled=true;btn.textContent='Logging in…';
   try{await liveLogin($('lEmail').value.trim(),$('lCode').value);$('lCode').value='';$('lErr').textContent='';show()}
-  catch(er){$('lErr').textContent=er.message==='Invalid login credentials'?'Email or password is wrong.':er.message}
+  catch(er){$('lErr').textContent=er.message==='Invalid login credentials'?'Email or password is wrong.':/fetch|network|load/i.test(er.message)?'Cannot reach Supabase from here. Open admin/index.html from the GitHub folder on your computer.':er.message}
   finally{btn.disabled=false;btn.textContent='Log in'}return}
  const t=TEAM.find(x=>x.email===$('lEmail').value.trim().toLowerCase()&&x.code===$('lCode').value.trim());
  if(!t){$('lErr').textContent='This email and code are not on the team list.';return}
